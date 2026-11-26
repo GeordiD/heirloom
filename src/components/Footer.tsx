@@ -24,16 +24,12 @@ const options: FooterOptionProps[] = [
 
 export function Footer() {
   return (
-    <>
-      <nav className="fixed left-6 right-6 bottom-6 z-50 h-14">
-        <div className="max-w-120 mx-auto h-full flex gap-3">
-          <BigFooter />
-          <FloatingContainer>
-            <FooterOption icon={<Plus size={20} />} url="/add" label="Add Recipe" />
-          </FloatingContainer>
-        </div>
-      </nav>
-    </>
+    <div className="max-w-120 mx-auto h-full flex gap-3">
+      <BigFooter />
+      <FloatingContainer>
+        <FooterOption icon={<Plus size={20} />} url="/add" label="Add Recipe" />
+      </FloatingContainer>
+    </div>
   );
 }
 

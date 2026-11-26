@@ -23,7 +23,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
+        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
       {
         title: 'Heirloom',
@@ -49,12 +49,16 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="prevent-document-horizontal-scroll [--top-bar-offset:calc(3.5rem+env(safe-area-inset-top))]"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
-      <body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-lagoon/24 pb-20">
+      <body className="prevent-document-horizontal-scroll prevent-touch-focus-zoom font-sans antialiased [overflow-wrap:anywhere] selection:bg-lagoon/24">
         <TanStackQueryProvider>
           <NavBar />
           {children}

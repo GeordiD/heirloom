@@ -121,9 +121,42 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   background-color: var(--bg-base);
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Stop sideways drift at the document edge without disabling vertical scrolling.
+   Prefer clip so hiding horizontal overflow doesn't create a scroll container. */
+.prevent-document-horizontal-scroll {
+  @apply overflow-x-hidden overscroll-x-none;
+
+  @supports (overflow: clip) {
+    @apply overflow-x-clip;
+  }
+}
+
+/* iOS Safari can zoom on focus when an editable field's font is below 16px.
+   Apply this on the body to cover dialog portals without disabling pinch zoom. */
+@media (any-pointer: coarse) {
+  .prevent-touch-focus-zoom
+    :is(
+      input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='button'],
+        [type='submit'],
+        [type='reset'],
+        [type='image'],
+        [type='range'],
+        [type='color'],
+        [type='file'],
+        [type='hidden']
+      ),
+      textarea,
+      select
+    ) {
+    @apply text-[16px]!;
+  }
 }
 
 body::before {

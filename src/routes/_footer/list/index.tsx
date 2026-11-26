@@ -85,7 +85,7 @@ function ShoppingListPage() {
   return (
     <>
       <div className="flex flex-col max-w-[414px] mx-auto">
-        <header className="sticky top-0 z-10 bg-background border-b border-border px-4 py-4 flex items-center justify-between">
+        <header className="sticky top-(--top-bar-offset) z-10 bg-background border-b border-border px-4 py-4 flex items-center justify-between">
           <h1 className="text-2xl font-bold text-foreground">Shopping List</h1>
           <div className="flex items-center gap-2">
             {isEditMode ? (
@@ -124,7 +124,7 @@ function ShoppingListPage() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 py-4">
+        <main className="px-4 py-4">
           {isPending && !shoppingList ? (
             <div className="flex justify-center py-12">
               <div className="text-muted-foreground">Loading shopping list...</div>

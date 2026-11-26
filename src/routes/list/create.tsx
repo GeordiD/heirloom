@@ -319,12 +319,12 @@ function CreateShoppingListPage() {
   }
 
   return (
-    <div className="flex flex-col h-screen max-w-[414px] mx-auto">
-      <header className="sticky top-0 z-10 bg-background border-b border-border px-4 py-4">
+    <div className="mx-auto flex h-[calc(100dvh-var(--top-bar-offset))] max-w-[414px] flex-col">
+      <header className="shrink-0 bg-background border-b border-border px-4 py-4">
         <h1 className="text-2xl font-bold text-foreground">Select Ingredients</h1>
       </header>
 
-      <main className="flex-1 overflow-y-auto px-4 py-6">
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-6">
         {isPending ? (
           <div className="flex justify-center py-12">
             <div className="text-muted-foreground">Loading recipes...</div>
@@ -506,7 +506,7 @@ function CreateShoppingListPage() {
         ) : null}
       </main>
 
-      <footer className="sticky bottom-0 z-10 bg-background border-t border-border px-4 py-4">
+      <footer className="shrink-0 bg-background border-t border-border px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex gap-3">
           {!isFirstStep && (
             <Button
