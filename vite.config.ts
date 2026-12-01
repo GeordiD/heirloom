@@ -7,6 +7,18 @@ import tailwindcss from '@tailwindcss/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 
+// Let TanStack Start serve dev requests: Nitro can intercept assets without Sec-Fetch-Dest on LAN HTTP.
+const nitroPlugins = nitro({ rollupConfig: { external: [/^@sentry\//] } }).map((plugin) => {
+  const { apply } = plugin;
+  return {
+    ...plugin,
+    apply(config, env) {
+      if (env.command === 'serve' && !env.isPreview) return false;
+      return typeof apply === 'function' ? apply(config, env) : !apply || apply === env.command;
+    },
+  } satisfies typeof plugin;
+});
+
 const config = defineConfig({
   staged: {
     '*': 'vp check --fix',
@@ -17,9 +29,10 @@ const config = defineConfig({
     semi: true,
   },
   resolve: { tsconfigPaths: true },
+  server: { port: 3000 },
   plugins: [
     devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    ...nitroPlugins,
     tailwindcss(),
     tanstackStart(),
     viteReact({
