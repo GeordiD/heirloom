@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu';
 import { deleteRecipe } from '#/server/functions/recipes.functions';
-import { RecipeDetail } from '#/server/services/recipeService';
+import type { RecipeDetail } from '@heirloom/api-contract';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { ChevronLeft, Link2, MoreVertical } from 'lucide-react';
 import { useState } from 'react';

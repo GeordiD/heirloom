@@ -11,12 +11,10 @@ import {
   markIngredientDoNotUse,
   upsertIngredientSubstitution,
 } from '#/server/functions/recipes.functions';
-import type { recipeService } from '#/server/services/recipeService';
+import type { RecipeDetail } from '@heirloom/api-contract';
 import { useRouter } from '@tanstack/react-router';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-
-type RecipeDetail = NonNullable<Awaited<ReturnType<typeof recipeService.getRecipeById>>>;
 
 interface FlatIngredient {
   id: number;
@@ -29,9 +27,9 @@ function flattenIngredients(recipe: RecipeDetail): FlatIngredient[] {
   return recipe.ingredients.flatMap((group) =>
     group.items.map((item) => ({
       id: item.id,
-      name: item.name ?? '',
-      originalName: item.name ?? '',
-      isDeleted: item.isUnused ?? false,
+      name: item.name,
+      originalName: item.name,
+      isDeleted: item.isUnused,
     })),
   );
 }

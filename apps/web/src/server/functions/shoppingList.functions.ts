@@ -30,14 +30,14 @@ export const fetchShoppingListCreationData = createServerFn({ method: 'GET' }).h
   );
 
   const recipes = fetchedRecipes
-    .filter((r): r is NonNullable<typeof r> => r !== null && r !== undefined)
+    .filter((recipe) => recipe !== null)
     .map((recipe) => ({
       id: recipe.id,
       name: recipe.name,
       ingredients: recipe.ingredients.flatMap((group) =>
         group.items
           .filter((item) => !item.isUnused)
-          .map((item) => ({ id: item.id, text: item.name ?? '' })),
+          .map((item) => ({ id: item.id, text: item.name })),
       ),
     }));
 

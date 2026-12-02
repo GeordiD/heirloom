@@ -7,11 +7,11 @@ Move Heirloom into a Vite+ monorepo, keep TanStack Start SSR, and put applicatio
 | Path                    | Owns                                                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Workspace root          | `pnpm-workspace.yaml`, one `pnpm-lock.yaml`, shared Vite+ checks, and Docker Compose                       |
-| `apps/web`              | TanStack Start and Nitro, routes and UI, the web `fetch` client, the API forwarder, and the PWA            |
+| `apps/web`              | TanStack Start and Nitro, routes and UI, the web `hono/client` setup, the API forwarder, and the PWA       |
 | `apps/api`              | Hono HTTP routes, application services, Postgres and Drizzle migrations, Anthropic, and recipe-import jobs |
 | `packages/api-contract` | Zod request and response schemas, inferred types, and the shared error shape                               |
 
-Both apps can depend on `api-contract`; neither imports implementation code from the other. Keep the `fetch` client in `apps/web` until there is a second client. The contract does not export Drizzle models, service types, or Hono route types.
+Both apps can depend on `@heirloom/api-contract`. It exports framework-independent Zod schemas and their inferred types, not Drizzle models, service types, or Hono route types. Keep the client setup in `apps/web` until there is a second client. The web may import Hono's `AppType` through a type-only public export from `@heirloom/api`, but must not import API implementation at runtime.
 
 ## Phase 1: Move to a workspace
 
@@ -29,14 +29,14 @@ Update Docker build paths, runtime asset and migration paths, and app-relative s
 
 ## Phase 2: Extract the HTTP contract
 
-Add `packages/api-contract` in a separate reviewable change. Start with recipe list and detail response shapes, route input, and a consistent JSON error shape. Adopt the recipe data schemas and types in the existing web app and server functions without changing transport or page behavior. Make wire shapes explicit, including optional and nullable fields, rather than exposing database rows. Add the remaining schemas as their endpoints migrate.
+Keep `packages/api-contract` as a separate reviewable change. The recipe list and detail schemas, route input, and JSON error shape are the initial contract. Use the recipe schemas and inferred types in the existing TanStack server functions without changing transport. Make wire shapes explicit, including optional and nullable fields, rather than exposing database rows. Do not extract additional schemas ahead of their endpoint migrations.
 
 **Review gate:** review the recipe contract and its validation tests independently of Hono. Confirm that recipe list and detail still work through the existing server functions.
 
 ## Phase 3: Extract `apps/api`
 
-1. Add Hono and its official `@hono/node-server` adapter on Node 24. Establish `/api/v1` resource routes with JSON responses, runtime input validation, and a consistent error format.
-2. Prove the boundary with `GET /api/v1/recipes` and `GET /api/v1/recipes/:id`. Switch the web read paths to HTTP and verify direct SSR loads, browser navigation, and not-found/error behavior before migrating the other features.
+1. Add Hono and its official `@hono/node-server` adapter on Node 24. Establish `/api/v1` resource routes with JSON responses, runtime input validation, and a consistent error format. Reuse the shared request schemas at the HTTP boundary and type response payloads against the inferred contract types. Test actual HTTP responses against the schemas rather than parsing every response on both sides.
+2. Prove the boundary with `GET /api/v1/recipes` and `GET /api/v1/recipes/:id`. Switch the web reads to `hc<AppType>` from `hono/client`, inferring paths, request types, and status-specific responses from the routes instead of maintaining separate client DTOs. Remove the replaced TanStack recipe-read functions after verifying direct SSR loads, browser navigation, and not-found/error behavior.
 3. Move recipe writes, meal planning, shopping lists, and imports in feature-sized commits. Move services and their dependencies into the API, switch each web call site, and remove superseded server functions. Preserve the two-step upload-then-process flow. Test request size limits and uploads with and without a known content length through the real HTTP listener and web forwarder.
 4. Move migration execution to an API-owned, once-per-deployment step. Keep the existing database and migration history; do not introduce schema changes. Remove backend dependencies and database and Anthropic credentials from the web runtime.
 
@@ -55,4 +55,4 @@ Keep the existing navigation and asset caching. Replace the broad `/api/` servic
 
 Offline API reads are last-known snapshots. They are only available for browser requests that have already populated the cache; SSR calls do not warm it. Verify an online read, a warmed offline read, and a fresh read after reconnecting.
 
-**Review gate:** verify both services build and run in Compose, migrations run once, and the API port is not published. Check SSR, client navigation, writes, all import paths, and the offline behavior against the pre-split baseline. Confirm there are no web imports from the API implementation and that the web runs without backend secrets.
+**Review gate:** verify both services build and run in Compose, migrations run once, and the API port is not published. Check SSR, client navigation, writes, all import paths, and the offline behavior against the pre-split baseline. Confirm the web client gets typed requests and responses without bundling API implementation, and that the web runs without backend secrets.

@@ -1,20 +1,18 @@
 import { RecipeTopNav } from '#/components/recipe/RecipeTopNav';
 import { Badge } from '#/components/ui/badge';
 import { fetchRecipeById } from '#/server/functions/recipes.functions';
-import type { RecipeDetail } from '#/server/services/recipeService';
+import type { RecipeDetail, RecipeIngredient } from '@heirloom/api-contract';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { useState } from 'react';
 
 export const Route = createFileRoute('/recipes/$id')({
   loader: async ({ params }) => {
-    const recipe = await fetchRecipeById({ data: Number(params.id) });
+    const recipe = await fetchRecipeById({ data: params });
     if (!recipe) throw notFound();
     return recipe;
   },
   component: RecipePage,
 });
-
-type Ingredient = RecipeDetail['ingredients'][number]['items'][number];
 
 function RecipePage() {
   const recipe = Route.useLoaderData();
@@ -99,7 +97,7 @@ function RecipeIngredients({ recipe }: RecipeSectionProps) {
   );
 }
 
-function IngredientItem({ ingredient }: { ingredient: Ingredient }) {
+function IngredientItem({ ingredient }: { ingredient: RecipeIngredient }) {
   return (
     <li className="flex min-h-8 items-start">
       <span

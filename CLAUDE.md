@@ -6,6 +6,11 @@ Port of the anise Nuxt app to React/TanStack Start.
 
 - [Color System](./docs/color-system.md) — Semantic color utilities and dark mode guidelines
 
+## Workspace packages
+
+- Name internal packages `@heirloom/<name>` and declare them in consumers as `"@heirloom/<name>": "workspace:*"`.
+- Map the package's `exports["."]` to `src/index.ts` and explicitly re-export its public API there. Import by package name, not by source path. Add public subpath exports only when consumers need a separate entry point.
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web

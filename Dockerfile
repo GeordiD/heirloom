@@ -7,6 +7,7 @@ RUN apk add --no-cache bash curl \
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json ./apps/web/package.json
+COPY packages/api-contract/package.json ./packages/api-contract/package.json
 RUN . /root/.config/vite-plus/env && vp install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN . /root/.config/vite-plus/env && vp run @heirloom/web#build

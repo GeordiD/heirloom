@@ -1,23 +1,10 @@
 import { getDb } from '#/server/db';
 import { recipeIngredientSubstitutions, recipeIngredients, recipes } from '#/server/db/schema';
+import type { RecipeDetail, RecipeSummary } from '@heirloom/api-contract';
 import { eq } from 'drizzle-orm';
 
-export type Recipe = {
-  id: number;
-  name: string;
-  prepTime: string | null;
-  cookTime: string | null;
-  totalTime: string | null;
-  servings: string | null;
-  cuisine: string | null;
-};
-
-export type RecipeDetail = NonNullable<
-  Awaited<ReturnType<typeof RecipeService.prototype.getRecipeById>>
->;
-
 class RecipeService {
-  async getAllRecipes(): Promise<Recipe[]> {
+  async getAllRecipes(): Promise<RecipeSummary[]> {
     const db = await getDb();
 
     const rows = await db.query.recipes.findMany({
@@ -36,7 +23,7 @@ class RecipeService {
     }));
   }
 
-  async getRecipeById(id: number) {
+  async getRecipeById(id: number): Promise<RecipeDetail | null> {
     const db = await getDb();
 
     const recipe = await db.query.recipes.findFirst({
@@ -74,14 +61,15 @@ class RecipeService {
         name: group.name,
         items: group.ingredients
           .sort((a, b) => a.sortOrder - b.sortOrder)
-          .map((ingredient) => ({
-            id: ingredient.id,
-            name: ingredient.substitutions.length
-              ? ingredient.substitutions.at(0)?.ingredient
-              : ingredient.ingredient,
-            isSubstituted: !!ingredient.substitutions.length,
-            isUnused: !!ingredient.doNotUse,
-          })),
+          .map((ingredient) => {
+            const [substitution] = ingredient.substitutions;
+            return {
+              id: ingredient.id,
+              name: substitution?.ingredient ?? ingredient.ingredient,
+              isSubstituted: substitution !== undefined,
+              isUnused: !!ingredient.doNotUse,
+            };
+          }),
       })),
       instructions: recipe.instructions.map((i) => i.instruction),
       notes: recipe.notes.map((n) => n.note),

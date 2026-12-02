@@ -8,6 +8,13 @@ import { processIngredients } from '#/server/jobs/add-recipe/processIngredients'
 import { saveRecipe } from '#/server/jobs/add-recipe/saveRecipe';
 import type { RecipeDataWithMappedIngredients } from '#/server/jobs/add-recipe';
 import { recipeService } from '#/server/services/recipeService';
+import {
+  recipeDetailParamsSchema,
+  recipeDetailResponseSchema,
+  recipeListResponseSchema,
+  type RecipeDetailParams,
+} from '@heirloom/api-contract';
+import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -15,13 +22,20 @@ import { extname, join } from 'node:path';
 import { z } from 'zod';
 import { createError } from '#/server/utils/createError';
 
-export const fetchRecipes = createServerFn({ method: 'GET' }).handler(() =>
-  recipeService.getAllRecipes(),
+export const fetchRecipes = createServerFn({ method: 'GET' }).handler(async () =>
+  recipeListResponseSchema.parse(await recipeService.getAllRecipes()),
 );
 
 export const fetchRecipeById = createServerFn({ method: 'GET' })
-  .inputValidator((id: number) => id)
-  .handler((ctx) => recipeService.getRecipeById(ctx.data));
+  .inputValidator((params: RecipeDetailParams) => {
+    const result = recipeDetailParamsSchema.safeParse(params);
+    if (!result.success) throw notFound();
+    return result.data;
+  })
+  .handler(async ({ data: { id } }) => {
+    const recipe = await recipeService.getRecipeById(id);
+    return recipe === null ? null : recipeDetailResponseSchema.parse(recipe);
+  });
 
 export const deleteRecipe = createServerFn({ method: 'POST' })
   .inputValidator((id: number) => id)

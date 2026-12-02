@@ -1,8 +1,8 @@
 import { Badge } from '#/components/ui/badge';
 import { Card, CardContent, CardFooter } from '#/components/ui/card';
-import type { Recipe } from '#/server/services/recipeService';
+import type { RecipeSummary } from '@heirloom/api-contract';
 
-export default function RecipeCard({ recipe }: { recipe: Recipe }) {
+export default function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
   return (
     <a href={`/recipes/${recipe.id}`} className="block">
       <Card className="h-full cursor-pointer transition-shadow hover:shadow-lg">
