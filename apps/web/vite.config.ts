@@ -6,6 +6,7 @@ import { defineConfig } from 'vite-plus';
 import tailwindcss from '@tailwindcss/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
+import { fileURLToPath } from 'node:url';
 
 // Let TanStack Start serve dev requests: Nitro can intercept assets without Sec-Fetch-Dest on LAN HTTP.
 const nitroPlugins = nitro({ rollupConfig: { external: [/^@sentry\//] } }).map((plugin) => {
@@ -34,7 +35,7 @@ const config = defineConfig({
     }),
     serwist({
       swSrc: 'src/sw.ts',
-      swDest: 'sw.js',
+      swDest: fileURLToPath(new URL('./.output/public/sw.js', import.meta.url)),
       globDirectory: '.output/public',
       injectionPoint: 'self.__SW_MANIFEST',
       rollupFormat: 'iife',

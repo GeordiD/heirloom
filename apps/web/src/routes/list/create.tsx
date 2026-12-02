@@ -1,9 +1,7 @@
+import { fetchShoppingListCreationData, replaceShoppingList } from '#/api/shopping-list';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import {
-  addShoppingListItems,
-  fetchShoppingListCreationData,
-} from '#/server/functions/shoppingList.functions';
+import type { ShoppingListItemInput } from '@heirloom/api-contract';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -274,11 +272,7 @@ function CreateShoppingListPage() {
     setSubmitting(true);
 
     try {
-      const items: Array<{
-        recipeId: number | null;
-        mealId: number | null;
-        ingredientText: string;
-      }> = [];
+      const items: ShoppingListItemInput[] = [];
 
       for (const step of recipeSteps) {
         for (const ing of step.ingredients) {
@@ -308,7 +302,7 @@ function CreateShoppingListPage() {
       }
 
       if (items.length > 0) {
-        await addShoppingListItems({ data: { mealPlanId: data.mealPlanId, items } });
+        await replaceShoppingList({ mealPlanId: data.mealPlanId, items });
       }
 
       await navigate({ to: '/list' });

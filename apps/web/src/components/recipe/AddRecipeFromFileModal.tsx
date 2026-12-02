@@ -1,3 +1,4 @@
+import { processRecipeFile, uploadRecipeFile } from '#/api/imports';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -6,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
-import { processRecipeFile, uploadRecipeFile } from '#/server/functions/recipes.functions';
+import { MAX_RECIPE_FILE_SIZE_BYTES } from '@heirloom/api-contract';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { FileText, Upload, X } from 'lucide-react';
@@ -46,13 +47,15 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
 
   const submitMutation = useMutation({
     mutationFn: async (selectedFile: File) => {
+      if (selectedFile.size > MAX_RECIPE_FILE_SIZE_BYTES) {
+        throw new Error('File is too large (max 10MB)');
+      }
+
       setPhase('uploading');
       const data = await readFileAsBase64(selectedFile);
-      const { uploadId } = await uploadRecipeFile({
-        data: { data, fileName: selectedFile.name },
-      });
+      const { uploadId } = await uploadRecipeFile({ data, fileName: selectedFile.name });
       setPhase('extracting');
-      return processRecipeFile({ data: { uploadId } });
+      return processRecipeFile({ uploadId });
     },
     onSuccess: (result) => {
       handleClose();

@@ -1,28 +1,28 @@
 # Heirloom
 
-Heirloom uses a [Vite+](https://viteplus.dev/) pnpm workspace. The root pins the shared Vite+ toolchain. The TanStack Start app, including its server code and Drizzle migrations, lives in `apps/web`. See the [API split plan](docs/plans/api-web-split.md) for the next phases.
+Heirloom uses a [Vite+](https://viteplus.dev/) pnpm workspace. `apps/web` runs TanStack Start and Nitro. `apps/api` runs Hono and owns Postgres, Drizzle migrations, and recipe imports. Both use the Zod schemas in `@heirloom/api-contract`. See the [API split plan](docs/plans/api-web-split.md).
 
 ## Development
 
-Put local application settings such as `DATABASE_URL` and `ANTHROPIC_API_KEY` in `apps/web/.env.local`. Docker Compose takes `ANTHROPIC_API_KEY` from the shell or the root `.env` file instead.
-
-Run these commands from the workspace root:
+Put `DATABASE_URL` and `ANTHROPIC_API_KEY` in `apps/api/.env.local`. Run from the workspace root:
 
 ```bash
 vp install
-vp run @heirloom/web#dev
-vp check
-vp run @heirloom/web#test
-vp run @heirloom/web#db:migrate
+docker compose up -d postgres
+vp run @heirloom/api#db:migrate
+vp run @heirloom/api#dev
 ```
+
+In a separate terminal, run `vp run @heirloom/web#dev` and open `http://localhost:3000`. Web SSR and its API forwarder default to `http://127.0.0.1:3001` in development. Set `API_ORIGIN` in the web process environment to override it. Run `vp check` and `vp test run` for validation.
 
 ## Production build
 
 ```bash
 vp run @heirloom/web#build
+vp run @heirloom/api#build
 ```
 
-The Nitro output is in `apps/web/.output`. To build and run the app with Postgres, use `docker compose up --build` from the root. The app container applies migrations on startup.
+The build outputs are `apps/web/.output` and `apps/api/dist`. Run `docker compose up --build` from the root to deploy both with Postgres. Compose takes `ANTHROPIC_API_KEY` from the shell or root `.env` file. The `migrate` service must succeed before the API starts. Only the web serves HTTP on a published port. Keep the web origin behind the existing access boundary, including its `/api/v1` routes.
 
 ## Styling
 
@@ -106,47 +106,9 @@ export const Route = createRootRoute({
 
 More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
 
-## Server Functions
+## API routes
 
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start';
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString();
-});
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('');
-
-  useEffect(() => {
-    getServerTime().then(setTime);
-  }, []);
-
-  return <div>Server time: {time}</div>;
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router';
-import { json } from '@tanstack/react-start';
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-});
-```
+Add `/api/v1` routes to Hono in `apps/api/src/http`. The web uses `hono/client` to infer request and response types from `AppType`. Browser requests use the same-origin web forwarder; SSR calls the API directly using `API_ORIGIN`, which is required in production.
 
 ## Data Fetching
 

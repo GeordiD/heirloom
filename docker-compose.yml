@@ -2,12 +2,44 @@ version: '3.8'
 
 services:
   app:
-    build: .
+    build:
+      context: .
+      target: web
     ports:
       - '3000:3000'
     environment:
-      DATABASE_URL: postgresql://heirloom_user:heirloom_password@postgres:5432/heirloom_db
+      API_ORIGIN: http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: &api-build
+      context: .
+      target: api
+    environment:
+      DATABASE_URL: &database-url postgresql://heirloom_user:heirloom_password@postgres:5432/heirloom_db
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:3001/healthz").then(r => { if (!r.ok) process.exit(1) })',
+        ]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+
+  migrate:
+    build: *api-build
+    command: ['node', 'scripts/run-migrations.mjs']
+    environment:
+      DATABASE_URL: *database-url
     depends_on:
       postgres:
         condition: service_healthy

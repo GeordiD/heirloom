@@ -1,7 +1,7 @@
+import { removeMeal, updateMealCustomText } from '#/api/meal-plan';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import { removeMeal, updateMealCustomText } from '#/server/functions/mealPlan.functions';
-import type { MealPlanMeal, MealType } from '#/server/services/mealPlanService';
+import type { MealPlanMeal, MealType } from '@heirloom/api-contract';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
@@ -38,7 +38,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
       return;
     }
     try {
-      await updateMealCustomText({ data: { mealId, customText: trimmed } });
+      await updateMealCustomText({ mealId, customText: trimmed });
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
     } catch (err) {
       console.error('Failed to update meal:', err);
@@ -50,7 +50,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
 
   async function handleRemoveMeal(mealId: number) {
     try {
-      await removeMeal({ data: { mealId } });
+      await removeMeal(mealId);
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
     } catch (err) {
       console.error('Failed to remove meal:', err);

@@ -1,3 +1,9 @@
+import {
+  addShoppingListItem,
+  deleteShoppingListItem,
+  fetchShoppingList,
+  updateShoppingListItem,
+} from '#/api/shopping-list';
 import { AddShoppingListItemModal } from '#/components/shopping-list/AddShoppingListItemModal';
 import { Button } from '#/components/ui/button';
 import {
@@ -6,13 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu';
-import {
-  addShoppingListItem,
-  deleteShoppingListItem,
-  fetchShoppingList,
-  updateShoppingListItem,
-} from '#/server/functions/shoppingList.functions';
-import type { ShoppingList } from '#/server/services/shoppingListService';
+import type { ShoppingList } from '@heirloom/api-contract';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { Check, MoreVertical, Plus, Trash2 } from 'lucide-react';
@@ -35,12 +35,12 @@ function ShoppingListPage() {
   const [isEditMode, setIsEditMode] = useState(false);
 
   const addMutation = useMutation({
-    mutationFn: (ingredientText: string) => addShoppingListItem({ data: { ingredientText } }),
+    mutationFn: addShoppingListItem,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shopping-list'] }),
   });
 
   const toggleMutation = useMutation({
-    mutationFn: (vars: { id: number; checked: boolean }) => updateShoppingListItem({ data: vars }),
+    mutationFn: updateShoppingListItem,
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: ['shopping-list'] });
       const previous = queryClient.getQueryData<ShoppingList | null>(['shopping-list']);
@@ -63,7 +63,7 @@ function ShoppingListPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => deleteShoppingListItem({ data: { id } }),
+    mutationFn: deleteShoppingListItem,
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['shopping-list'] });
       const previous = queryClient.getQueryData<ShoppingList | null>(['shopping-list']);

@@ -16,6 +16,7 @@ import { Route as ListCreateRouteImport } from './routes/list/create'
 import { Route as FooterAddRouteImport } from './routes/_footer/add'
 import { Route as FooterRecipesIndexRouteImport } from './routes/_footer/recipes/index'
 import { Route as FooterListIndexRouteImport } from './routes/_footer/list/index'
+import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 
 const FooterRoute = FooterRouteImport.update({
   id: '/_footer',
@@ -51,12 +52,18 @@ const FooterListIndexRoute = FooterListIndexRouteImport.update({
   path: '/list/',
   getParentRoute: () => FooterRoute,
 } as any)
+const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
+  id: '/api/v1/$',
+  path: '/api/v1/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof FooterIndexRoute
   '/add': typeof FooterAddRoute
   '/list/create': typeof ListCreateRoute
   '/recipes/$id': typeof RecipesIdRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/list/': typeof FooterListIndexRoute
   '/recipes/': typeof FooterRecipesIndexRoute
 }
@@ -65,6 +72,7 @@ export interface FileRoutesByTo {
   '/list/create': typeof ListCreateRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/': typeof FooterIndexRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/list': typeof FooterListIndexRoute
   '/recipes': typeof FooterRecipesIndexRoute
 }
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/list/create': typeof ListCreateRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/_footer/': typeof FooterIndexRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/_footer/list/': typeof FooterListIndexRoute
   '/_footer/recipes/': typeof FooterRecipesIndexRoute
 }
@@ -85,10 +94,18 @@ export interface FileRouteTypes {
     | '/add'
     | '/list/create'
     | '/recipes/$id'
+    | '/api/v1/$'
     | '/list/'
     | '/recipes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/add' | '/list/create' | '/recipes/$id' | '/' | '/list' | '/recipes'
+  to:
+    | '/add'
+    | '/list/create'
+    | '/recipes/$id'
+    | '/'
+    | '/api/v1/$'
+    | '/list'
+    | '/recipes'
   id:
     | '__root__'
     | '/_footer'
@@ -96,6 +113,7 @@ export interface FileRouteTypes {
     | '/list/create'
     | '/recipes/$id'
     | '/_footer/'
+    | '/api/v1/$'
     | '/_footer/list/'
     | '/_footer/recipes/'
   fileRoutesById: FileRoutesById
@@ -104,6 +122,7 @@ export interface RootRouteChildren {
   FooterRoute: typeof FooterRouteWithChildren
   ListCreateRoute: typeof ListCreateRoute
   RecipesIdRoute: typeof RecipesIdRoute
+  ApiV1SplatRoute: typeof ApiV1SplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -157,6 +176,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FooterListIndexRouteImport
       parentRoute: typeof FooterRoute
     }
+    '/api/v1/$': {
+      id: '/api/v1/$'
+      path: '/api/v1/$'
+      fullPath: '/api/v1/$'
+      preLoaderRoute: typeof ApiV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -181,6 +207,7 @@ const rootRouteChildren: RootRouteChildren = {
   FooterRoute: FooterRouteWithChildren,
   ListCreateRoute: ListCreateRoute,
   RecipesIdRoute: RecipesIdRoute,
+  ApiV1SplatRoute: ApiV1SplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

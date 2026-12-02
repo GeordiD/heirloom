@@ -1,3 +1,4 @@
+import { markIngredientDoNotUse, upsertIngredientSubstitution } from '#/api/recipes';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -7,10 +8,6 @@ import {
   DialogTitle,
 } from '#/components/ui/dialog';
 import { Input } from '#/components/ui/input';
-import {
-  markIngredientDoNotUse,
-  upsertIngredientSubstitution,
-} from '#/server/functions/recipes.functions';
 import type { RecipeDetail } from '@heirloom/api-contract';
 import { useRouter } from '@tanstack/react-router';
 import { RefreshCw, Trash2 } from 'lucide-react';
@@ -50,7 +47,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
 
   const handleDeleteOrRestore = async (id: number, value: boolean) => {
     try {
-      await markIngredientDoNotUse({ data: { id, value } });
+      await markIngredientDoNotUse(id, value);
       await router.invalidate();
       setIngredients(ingredients.map((x) => (x.id === id ? { ...x, isDeleted: value } : x)));
     } catch (err) {
@@ -68,13 +65,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
     setIsSaving(true);
     setErrorMessage('');
     try {
-      await Promise.all(
-        modified.map((ing) =>
-          upsertIngredientSubstitution({
-            data: { recipeIngredientId: ing.id, ingredient: ing.name },
-          }),
-        ),
-      );
+      await Promise.all(modified.map((ing) => upsertIngredientSubstitution(ing.id, ing.name)));
       await router.invalidate();
       onClose();
     } catch (err) {

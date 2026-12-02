@@ -1,10 +1,10 @@
+import { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
-import { getContext } from './integrations/tanstack-query/root-provider';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
-  const { queryClient } = getContext();
+  const queryClient = new QueryClient();
 
   const router = createTanStackRouter({
     routeTree,
@@ -14,7 +14,7 @@ export function getRouter() {
     // defaultPreloadStaleTime: 0,
   });
 
-  setupRouterSsrQueryIntegration({ router, queryClient, wrapQueryClient: false });
+  setupRouterSsrQueryIntegration({ router, queryClient });
 
   return router;
 }

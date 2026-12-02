@@ -1,3 +1,5 @@
+import { addMealToDay } from '#/api/meal-plan';
+import { fetchRecipes } from '#/api/recipes';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -7,9 +9,7 @@ import {
   DialogTitle,
 } from '#/components/ui/dialog';
 import { Input } from '#/components/ui/input';
-import { fetchRecipes } from '#/server/functions/recipes.functions';
-import { addMealToDay } from '#/server/functions/mealPlan.functions';
-import type { MealType } from '#/server/services/mealPlanService';
+import type { MealType } from '@heirloom/api-contract';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -46,7 +46,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
     setIsSaving(true);
     try {
       for (const recipeId of selectedRecipeIds) {
-        await addMealToDay({ data: { dayId, mealType, recipeId } });
+        await addMealToDay({ dayId, mealType, recipeId });
       }
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
       handleClose();
@@ -61,7 +61,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
     const customText = search.trim() || 'Leftovers';
     setIsSaving(true);
     try {
-      await addMealToDay({ data: { dayId, mealType, customText } });
+      await addMealToDay({ dayId, mealType, customText });
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
       handleClose();
     } catch (err) {

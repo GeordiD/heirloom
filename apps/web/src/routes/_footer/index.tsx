@@ -1,6 +1,6 @@
+import { clearAllMeals, fetchMealPlan } from '#/api/meal-plan';
 import { MealPlanDay } from '#/components/meal-plan/MealPlanDay';
 import { Button } from '#/components/ui/button';
-import { clearAllMeals, fetchMealPlan } from '#/server/functions/mealPlan.functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 

@@ -1,3 +1,4 @@
+import { updateRecipeName } from '#/api/recipes';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -8,7 +9,6 @@ import {
 } from '#/components/ui/dialog';
 import { Input } from '#/components/ui/input';
 import { Label } from '#/components/ui/label';
-import { updateRecipeName } from '#/server/functions/recipes.functions';
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 
@@ -33,7 +33,7 @@ export function EditRecipeNameModal({ recipeId, currentName, open, onClose }: Pr
 
     setIsSaving(true);
     try {
-      await updateRecipeName({ data: { id: recipeId, name: trimmed } });
+      await updateRecipeName(recipeId, trimmed);
       await router.invalidate();
       onClose();
     } catch (err) {

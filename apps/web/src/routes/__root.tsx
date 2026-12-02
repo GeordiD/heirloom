@@ -6,7 +6,6 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
 import { useEffect } from 'react';
 import { getSerwist } from 'virtual:serwist';
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools';
-import TanStackQueryProvider from '../integrations/tanstack-query/root-provider';
 import appCss from '../styles.css?url';
 
 interface MyRouterContext {
@@ -59,22 +58,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="prevent-document-horizontal-scroll prevent-touch-focus-zoom font-sans antialiased [overflow-wrap:anywhere] selection:bg-lagoon/24">
-        <TanStackQueryProvider>
-          <NavBar />
-          {children}
-          <TanStackDevtools
-            config={{
-              triggerHidden: true,
-            }}
-            plugins={[
-              {
-                name: 'Tanstack Router',
-                render: <TanStackRouterDevtoolsPanel />,
-              },
-              TanStackQueryDevtools,
-            ]}
-          />
-        </TanStackQueryProvider>
+        <NavBar />
+        {children}
+        <TanStackDevtools
+          config={{
+            triggerHidden: true,
+          }}
+          plugins={[
+            {
+              name: 'Tanstack Router',
+              render: <TanStackRouterDevtoolsPanel />,
+            },
+            TanStackQueryDevtools,
+          ]}
+        />
         <Scripts />
       </body>
     </html>

@@ -1,3 +1,4 @@
+import { processRecipePhotos, uploadRecipePhotos } from '#/api/imports';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -6,7 +7,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
-import { processRecipePhotos, uploadRecipePhotos } from '#/server/functions/recipes.functions';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { ImagePlus, X } from 'lucide-react';
@@ -53,9 +53,9 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
     mutationFn: async (files: PhotoPreview[]) => {
       setPhase('uploading');
       const photoData = await Promise.all(files.map(({ file }) => readFileAsBase64(file)));
-      const { uploadId } = await uploadRecipePhotos({ data: { photos: photoData } });
+      const { uploadId } = await uploadRecipePhotos({ photos: photoData });
       setPhase('extracting');
-      return processRecipePhotos({ data: { uploadId } });
+      return processRecipePhotos({ uploadId });
     },
     onSuccess: (result) => {
       handleClose();

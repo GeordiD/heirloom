@@ -1,3 +1,4 @@
+import { addRecipeManually } from '#/api/imports';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -9,7 +10,6 @@ import {
 import { Input } from '#/components/ui/input';
 import { Label } from '#/components/ui/label';
 import { cn } from '#/lib/utils';
-import { addRecipeManually } from '#/server/functions/recipes.functions';
 import { useNavigate } from '@tanstack/react-router';
 import { Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -71,11 +71,9 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
     setError('');
     try {
       const result = await addRecipeManually({
-        data: {
-          name: name.trim(),
-          ingredients: ingredients.map((i) => i.text.trim()).filter((t) => t.length > 0),
-          instructions: instructions.map((i) => i.text.trim()).filter((t) => t.length > 0),
-        },
+        name: name.trim(),
+        ingredients: ingredients.map((i) => i.text.trim()).filter((t) => t.length > 0),
+        instructions: instructions.map((i) => i.text.trim()).filter((t) => t.length > 0),
       });
       handleClose();
       await navigate({ to: '/recipes/$id', params: { id: String(result.id) } });

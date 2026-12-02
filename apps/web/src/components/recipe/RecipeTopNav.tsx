@@ -1,3 +1,4 @@
+import { deleteRecipe } from '#/api/recipes';
 import { EditIngredientsModal } from '#/components/recipe/EditIngredientsModal';
 import { EditRecipeNameModal } from '#/components/recipe/EditRecipeNameModal';
 import { Button } from '#/components/ui/button';
@@ -8,7 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu';
-import { deleteRecipe } from '#/server/functions/recipes.functions';
 import type { RecipeDetail } from '@heirloom/api-contract';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { ChevronLeft, Link2, MoreVertical } from 'lucide-react';
@@ -25,7 +25,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await deleteRecipe({ data: recipe.id });
+      await deleteRecipe(recipe.id);
       await navigate({ to: '/' });
     } catch {
       alert('Failed to delete recipe. Please try again.');

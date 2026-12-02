@@ -1,6 +1,6 @@
 import RecipeCard from '#/components/RecipeCard';
 import { Input } from '#/components/ui/input';
-import { fetchRecipes } from '#/server/functions/recipes.functions';
+import { fetchRecipes } from '#/api/recipes';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { Search } from 'lucide-react';

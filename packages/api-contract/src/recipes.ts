@@ -1,13 +1,10 @@
 import { z } from 'zod';
+import { idParamsSchema, idSchema } from './ids.ts';
 
-const recipeIdSchema = z.int32().positive();
-
-export const recipeDetailParamsSchema = z.object({
-  id: z.string().regex(/^\d+$/).transform(Number).pipe(recipeIdSchema),
-});
+export const recipeDetailParamsSchema = idParamsSchema;
 
 const recipeSummarySchema = z.object({
-  id: recipeIdSchema,
+  id: idSchema,
   name: z.string(),
   prepTime: z.string().nullable(),
   cookTime: z.string().nullable(),

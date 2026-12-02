@@ -1,3 +1,4 @@
+import { addRecipeByUrl } from '#/api/imports';
 import { AddRecipeFromFileModal } from '#/components/recipe/AddRecipeFromFileModal';
 import { AddRecipeFromPhotoModal } from '#/components/recipe/AddRecipeFromPhotoModal';
 import { AddRecipeManuallyModal } from '#/components/recipe/AddRecipeManuallyModal';
@@ -5,7 +6,6 @@ import { Button } from '#/components/ui/button';
 import { Card, CardContent } from '#/components/ui/card';
 import { Input } from '#/components/ui/input';
 import { Label } from '#/components/ui/label';
-import { addRecipeByUrl } from '#/server/functions/recipes.functions';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
@@ -39,7 +39,7 @@ function AddRecipePage() {
     setIsLoading(true);
     setError('');
     try {
-      const result = await addRecipeByUrl({ data: { url } });
+      const result = await addRecipeByUrl({ url });
       await navigate({ to: '/recipes/$id', params: { id: String(result.id) } });
     } catch (err) {
       console.error('Error adding recipe:', err);
