@@ -1,58 +1,49 @@
-Welcome to your new TanStack Start app!
+# Heirloom
 
-# Getting Started
+Heirloom uses a [Vite+](https://viteplus.dev/) pnpm workspace. The root pins the shared Vite+ toolchain. The TanStack Start app, including its server code and Drizzle migrations, lives in `apps/web`. See the [API split plan](docs/plans/api-web-split.md) for the next phases.
 
-To run this application:
+## Development
 
-```bash
-pnpm install
-pnpm dev
-```
+Put local application settings such as `DATABASE_URL` and `ANTHROPIC_API_KEY` in `apps/web/.env.local`. Docker Compose takes `ANTHROPIC_API_KEY` from the shell or the root `.env` file instead.
 
-# Building For Production
-
-To build this application for production:
+Run these commands from the workspace root:
 
 ```bash
-pnpm build
+vp install
+vp run @heirloom/web#dev
+vp check
+vp run @heirloom/web#test
+vp run @heirloom/web#db:migrate
 ```
 
-## Testing
-
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
+## Production build
 
 ```bash
-pnpm test
+vp run @heirloom/web#build
 ```
+
+The Nitro output is in `apps/web/.output`. To build and run the app with Postgres, use `docker compose up --build` from the root. The app container applies migrations on startup.
 
 ## Styling
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Uninstall the packages: `pnpm add @tailwindcss/vite tailwindcss --dev`
+[Tailwind CSS](https://tailwindcss.com/) is configured in `apps/web/vite.config.ts` and `apps/web/src/styles.css`.
 
 ## Shadcn
 
 Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
 
 ```bash
-pnpm dlx shadcn@latest add button
+cd apps/web
+vp dlx shadcn@latest add button
 ```
 
 ## Routing
 
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
+This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `apps/web/src/routes`.
 
 ### Adding A Route
 
-To add a new route to your application just add a new file in the `./src/routes` directory.
+To add a route, create a file in `apps/web/src/routes`.
 
 TanStack will automatically generate the content of the route file for you.
 
@@ -78,7 +69,7 @@ More information on the `Link` component can be found in the [Link documentation
 
 ### Using A Layout
 
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
+In the File Based Routing setup the layout is located in `apps/web/src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
 
 Here is an example layout that includes a header:
 

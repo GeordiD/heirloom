@@ -45,7 +45,7 @@ Don't use raw CSS variable references in Tailwind classes:
 
 ## How It Works
 
-The anise palette vars (defined in `src/styles.css`) are the raw color primitives:
+The anise palette vars (defined in `apps/web/src/styles.css`) are the raw color primitives:
 
 | Primitive var    | Light                    | Dark                     |
 | ---------------- | ------------------------ | ------------------------ |
