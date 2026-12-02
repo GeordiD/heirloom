@@ -1,5 +1,4 @@
-import { addMealToDay } from '#/api/meal-plan';
-import { fetchRecipes } from '#/api/recipes';
+import { getApiClient } from '#/server/api-client';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
 import { Input } from '#/components/ui/input';
 import type { MealType } from '@heirloom/api-contract';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { parseResponse } from 'hono/client';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
@@ -29,7 +29,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
 
   const { data: recipes = [] } = useQuery({
     queryKey: ['recipes'] as const,
-    queryFn: fetchRecipes,
+    queryFn: () => parseResponse(getApiClient().api.v1.recipes.$get()),
   });
 
   const filtered = search
@@ -46,7 +46,12 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
     setIsSaving(true);
     try {
       for (const recipeId of selectedRecipeIds) {
-        await addMealToDay({ dayId, mealType, recipeId });
+        await parseResponse(
+          getApiClient().api.v1['meal-plan'].days[':id'].meals.$post({
+            param: { id: String(dayId) },
+            json: { mealType, recipeId },
+          }),
+        );
       }
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
       handleClose();
@@ -61,7 +66,12 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
     const customText = search.trim() || 'Leftovers';
     setIsSaving(true);
     try {
-      await addMealToDay({ dayId, mealType, customText });
+      await parseResponse(
+        getApiClient().api.v1['meal-plan'].days[':id'].meals.$post({
+          param: { id: String(dayId) },
+          json: { mealType, customText },
+        }),
+      );
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
       handleClose();
     } catch (err) {

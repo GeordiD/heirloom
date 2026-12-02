@@ -1,9 +1,4 @@
-import {
-  addShoppingListItem,
-  deleteShoppingListItem,
-  fetchShoppingList,
-  updateShoppingListItem,
-} from '#/api/shopping-list';
+import { getApiClient } from '#/server/api-client';
 import { AddShoppingListItemModal } from '#/components/shopping-list/AddShoppingListItemModal';
 import { Button } from '#/components/ui/button';
 import {
@@ -17,10 +12,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { Check, MoreVertical, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { parseResponse } from 'hono/client';
 
 const shoppingListQueryOptions = {
   queryKey: ['shopping-list'] as const,
-  queryFn: fetchShoppingList,
+  queryFn: () => parseResponse(getApiClient().api.v1['shopping-list'].$get()),
 };
 
 export const Route = createFileRoute('/_footer/list/')({
@@ -35,12 +31,21 @@ function ShoppingListPage() {
   const [isEditMode, setIsEditMode] = useState(false);
 
   const addMutation = useMutation({
-    mutationFn: addShoppingListItem,
+    mutationFn: (ingredientText: string) =>
+      parseResponse(
+        getApiClient().api.v1['shopping-list'].items.$post({ json: { ingredientText } }),
+      ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shopping-list'] }),
   });
 
   const toggleMutation = useMutation({
-    mutationFn: updateShoppingListItem,
+    mutationFn: ({ id, checked }: { id: number; checked: boolean }) =>
+      parseResponse(
+        getApiClient().api.v1['shopping-list'].items[':id'].$patch({
+          param: { id: String(id) },
+          json: { checked },
+        }),
+      ),
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: ['shopping-list'] });
       const previous = queryClient.getQueryData<ShoppingList | null>(['shopping-list']);
@@ -63,7 +68,12 @@ function ShoppingListPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: deleteShoppingListItem,
+    mutationFn: (id: number) =>
+      parseResponse(
+        getApiClient().api.v1['shopping-list'].items[':id'].$delete({
+          param: { id: String(id) },
+        }),
+      ),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['shopping-list'] });
       const previous = queryClient.getQueryData<ShoppingList | null>(['shopping-list']);

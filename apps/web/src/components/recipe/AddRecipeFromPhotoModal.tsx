@@ -1,4 +1,3 @@
-import { processRecipePhotos, uploadRecipePhotos } from '#/api/imports';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -7,8 +6,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
+import { getApiClient } from '#/server/api-client';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { ImagePlus, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -53,9 +54,12 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
     mutationFn: async (files: PhotoPreview[]) => {
       setPhase('uploading');
       const photoData = await Promise.all(files.map(({ file }) => readFileAsBase64(file)));
-      const { uploadId } = await uploadRecipePhotos({ photos: photoData });
+      const photoImport = getApiClient().api.v1['recipe-imports'].photos;
+      const { uploadId } = await parseResponse(
+        photoImport.upload.$post({ json: { photos: photoData } }),
+      );
       setPhase('extracting');
-      return processRecipePhotos({ uploadId });
+      return parseResponse(photoImport.process.$post({ json: { uploadId } }));
     },
     onSuccess: (result) => {
       handleClose();

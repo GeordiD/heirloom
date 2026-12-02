@@ -1,4 +1,5 @@
-import { addRecipeManually } from '#/api/imports';
+import { getApiClient } from '#/server/api-client';
+import { parseResponse } from 'hono/client';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -70,11 +71,15 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
     setIsSaving(true);
     setError('');
     try {
-      const result = await addRecipeManually({
-        name: name.trim(),
-        ingredients: ingredients.map((i) => i.text.trim()).filter((t) => t.length > 0),
-        instructions: instructions.map((i) => i.text.trim()).filter((t) => t.length > 0),
-      });
+      const result = await parseResponse(
+        getApiClient().api.v1['recipe-imports'].manual.$post({
+          json: {
+            name: name.trim(),
+            ingredients: ingredients.map((i) => i.text.trim()).filter((t) => t.length > 0),
+            instructions: instructions.map((i) => i.text.trim()).filter((t) => t.length > 0),
+          },
+        }),
+      );
       handleClose();
       await navigate({ to: '/recipes/$id', params: { id: String(result.id) } });
     } catch (err) {

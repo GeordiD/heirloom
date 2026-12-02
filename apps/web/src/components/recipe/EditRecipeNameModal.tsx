@@ -1,4 +1,4 @@
-import { updateRecipeName } from '#/api/recipes';
+import { getApiClient } from '#/server/api-client';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -10,6 +10,7 @@ import {
 import { Input } from '#/components/ui/input';
 import { Label } from '#/components/ui/label';
 import { useRouter } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { useState } from 'react';
 
 interface Props {
@@ -33,7 +34,12 @@ export function EditRecipeNameModal({ recipeId, currentName, open, onClose }: Pr
 
     setIsSaving(true);
     try {
-      await updateRecipeName(recipeId, trimmed);
+      await parseResponse(
+        getApiClient().api.v1.recipes[':id'].$patch({
+          param: { id: String(recipeId) },
+          json: { name: trimmed },
+        }),
+      );
       await router.invalidate();
       onClose();
     } catch (err) {

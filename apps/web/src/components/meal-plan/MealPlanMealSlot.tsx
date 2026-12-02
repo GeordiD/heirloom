@@ -1,8 +1,9 @@
-import { removeMeal, updateMealCustomText } from '#/api/meal-plan';
+import { getApiClient } from '#/server/api-client';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
 import type { MealPlanMeal, MealType } from '@heirloom/api-contract';
 import { useQueryClient } from '@tanstack/react-query';
+import { parseResponse } from 'hono/client';
 import { Check, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { MealPlanRecipeModal } from './MealPlanRecipeModal';
@@ -38,7 +39,12 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
       return;
     }
     try {
-      await updateMealCustomText({ mealId, customText: trimmed });
+      await parseResponse(
+        getApiClient().api.v1['meal-plan'].meals[':id'].$patch({
+          param: { id: String(mealId) },
+          json: { customText: trimmed },
+        }),
+      );
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
     } catch (err) {
       console.error('Failed to update meal:', err);
@@ -50,7 +56,11 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
 
   async function handleRemoveMeal(mealId: number) {
     try {
-      await removeMeal(mealId);
+      await parseResponse(
+        getApiClient().api.v1['meal-plan'].meals[':id'].$delete({
+          param: { id: String(mealId) },
+        }),
+      );
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
     } catch (err) {
       console.error('Failed to remove meal:', err);

@@ -1,4 +1,3 @@
-import { addRecipeByUrl } from '#/api/imports';
 import { AddRecipeFromFileModal } from '#/components/recipe/AddRecipeFromFileModal';
 import { AddRecipeFromPhotoModal } from '#/components/recipe/AddRecipeFromPhotoModal';
 import { AddRecipeManuallyModal } from '#/components/recipe/AddRecipeManuallyModal';
@@ -6,7 +5,10 @@ import { Button } from '#/components/ui/button';
 import { Card, CardContent } from '#/components/ui/card';
 import { Input } from '#/components/ui/input';
 import { Label } from '#/components/ui/label';
+import { getApiClient } from '#/server/api-client';
+import { getApiErrorMessage } from '#/utils/response';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { useState } from 'react';
 
 export const Route = createFileRoute('/_footer/add')({
@@ -39,11 +41,13 @@ function AddRecipePage() {
     setIsLoading(true);
     setError('');
     try {
-      const result = await addRecipeByUrl({ url });
+      const result = await parseResponse(
+        getApiClient().api.v1['recipe-imports'].url.$post({ json: { url } }),
+      );
       await navigate({ to: '/recipes/$id', params: { id: String(result.id) } });
     } catch (err) {
       console.error('Error adding recipe:', err);
-      const message = err instanceof Error ? err.message : 'Please check the URL and try again.';
+      const message = getApiErrorMessage(err, 'Please check the URL and try again.');
       setError(`Failed to add recipe. ${message}`);
     } finally {
       setIsLoading(false);

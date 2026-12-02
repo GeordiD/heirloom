@@ -1,14 +1,15 @@
 import RecipeCard from '#/components/RecipeCard';
 import { Input } from '#/components/ui/input';
-import { fetchRecipes } from '#/api/recipes';
+import { getApiClient } from '#/server/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 
 const recipesQueryOptions = {
   queryKey: ['recipes'] as const,
-  queryFn: fetchRecipes,
+  queryFn: () => parseResponse(getApiClient().api.v1.recipes.$get()),
 };
 
 export const Route = createFileRoute('/_footer/recipes/')({

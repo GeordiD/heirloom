@@ -2,6 +2,12 @@
 
 Move Heirloom into a Vite+ monorepo, keep TanStack Start SSR, and put application data and business logic behind a standalone HTTP API. The web app is the only client for this migration. A future React Native app should be able to use the same versioned API without depending on TanStack Start.
 
+## Status and next step
+
+- Phases 1 and 2 are complete (`9d316f4`, `4a64180`). Phase 3 is implemented and committed (`e2e9609`, `a5041db`). Recipe reads and writes, meal planning, shopping lists, and all four import paths now use Hono. The replaced TanStack server functions and web API pass-through modules are gone.
+- Local verification passed: `vp check`, all 28 tests, TypeScript, and production builds. Isolated Compose verified migrations, the private API port, SSR and recipe `404`s, writes, and all import paths with a stubbed Anthropic provider. The production web app serves `/sw.js`; temporary Chromium smoke scripts verified navigation, warmed offline reads and reconnect, ingredient edits, and URL, file, and photo import UI. The Chromium scripts were not committed.
+- **Resume at production ingress verification.** No production deployment was performed. Confirm that the forwarded `/api/v1` routes have the same access restrictions as the rest of the app and that the API service has no public port before cutting over. If the existing access restrictions do not cover `/api/v1`, stop and resolve that before deploying. This plan does not define a Phase 4 or a native-client rollout.
+
 ## Target layout
 
 | Path                    | Owns                                                                                                       |
@@ -46,6 +52,7 @@ Keep one Docker Compose deployment and one public origin. Build and run the web 
 
 - **Browser:** call same-origin `/api/v1/...`. TanStack Start forwards those requests to Hono, preserving the method, body, response status, and content type. It does not own API validation or business logic.
 - **SSR:** call the same Hono routes directly using a server-only API origin on the private Compose network. Do not send SSR requests back through the public web URL.
+- **Web call sites:** use the isomorphic `getApiClient()` from `apps/web/src/server/api-client.ts` and Hono's `parseResponse()` directly in existing loaders, queries, and mutations. `apps/web/src/utils/response.ts` extracts structured errors for UI that displays API messages. The recipe detail loader maps the API's `404` to TanStack Router's `notFound()`.
 - **Imports:** run one API instance so both steps can reach the same temporary files. Shared object storage, queues, and multiple instances are out of scope.
 - **Access:** do not add app-level auth or widen who can reach the existing web origin. Verify the deployment's access boundary before cutover. A private API port does not make forwarded routes private to the web app itself. Native client access and its auth model are future work.
 

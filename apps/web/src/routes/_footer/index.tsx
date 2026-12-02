@@ -1,12 +1,13 @@
-import { clearAllMeals, fetchMealPlan } from '#/api/meal-plan';
 import { MealPlanDay } from '#/components/meal-plan/MealPlanDay';
 import { Button } from '#/components/ui/button';
+import { getApiClient } from '#/server/api-client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 
 const mealPlanQueryOptions = {
   queryKey: ['meal-plan'] as const,
-  queryFn: fetchMealPlan,
+  queryFn: () => parseResponse(getApiClient().api.v1['meal-plan'].$get()),
 };
 
 export const Route = createFileRoute('/_footer/')({
@@ -20,7 +21,7 @@ function MealPlanPage() {
 
   async function handleClearAll() {
     try {
-      await clearAllMeals();
+      await parseResponse(getApiClient().api.v1['meal-plan'].meals.$delete());
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
     } catch (err) {
       console.error('Failed to clear meals:', err);

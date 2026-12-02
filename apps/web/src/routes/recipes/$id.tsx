@@ -1,15 +1,16 @@
+import { getApiClient } from '#/server/api-client';
 import { RecipeTopNav } from '#/components/recipe/RecipeTopNav';
 import { Badge } from '#/components/ui/badge';
-import { fetchRecipeById } from '#/api/recipes';
 import type { RecipeDetail, RecipeIngredient } from '@heirloom/api-contract';
 import { createFileRoute, notFound } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { useState } from 'react';
 
 export const Route = createFileRoute('/recipes/$id')({
   loader: async ({ params }) => {
-    const recipe = await fetchRecipeById(params);
-    if (!recipe) throw notFound();
-    return recipe;
+    const response = await getApiClient().api.v1.recipes[':id'].$get({ param: params });
+    if (response.status === 404) throw notFound();
+    return parseResponse(response);
   },
   component: RecipePage,
 });

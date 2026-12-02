@@ -1,4 +1,5 @@
-import { markIngredientDoNotUse, upsertIngredientSubstitution } from '#/api/recipes';
+import { getApiClient } from '#/server/api-client';
+import { getApiErrorMessage } from '#/utils/response';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -10,6 +11,7 @@ import {
 import { Input } from '#/components/ui/input';
 import type { RecipeDetail } from '@heirloom/api-contract';
 import { useRouter } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -47,7 +49,12 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
 
   const handleDeleteOrRestore = async (id: number, value: boolean) => {
     try {
-      await markIngredientDoNotUse(id, value);
+      await parseResponse(
+        getApiClient().api.v1.recipes.ingredients[':id'].$patch({
+          param: { id: String(id) },
+          json: { value },
+        }),
+      );
       await router.invalidate();
       setIngredients(ingredients.map((x) => (x.id === id ? { ...x, isDeleted: value } : x)));
     } catch (err) {
@@ -65,12 +72,18 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
     setIsSaving(true);
     setErrorMessage('');
     try {
-      await Promise.all(modified.map((ing) => upsertIngredientSubstitution(ing.id, ing.name)));
+      const substitution = getApiClient().api.v1.recipes.ingredients[':id'].substitution;
+      await Promise.all(
+        modified.map((ing) =>
+          parseResponse(
+            substitution.$put({ param: { id: String(ing.id) }, json: { ingredient: ing.name } }),
+          ),
+        ),
+      );
       await router.invalidate();
       onClose();
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to save ingredients';
-      setErrorMessage(message);
+      setErrorMessage(getApiErrorMessage(err, 'Failed to save ingredients'));
     } finally {
       setIsSaving(false);
     }

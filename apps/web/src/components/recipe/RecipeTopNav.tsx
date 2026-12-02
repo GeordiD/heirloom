@@ -1,4 +1,4 @@
-import { deleteRecipe } from '#/api/recipes';
+import { getApiClient } from '#/server/api-client';
 import { EditIngredientsModal } from '#/components/recipe/EditIngredientsModal';
 import { EditRecipeNameModal } from '#/components/recipe/EditRecipeNameModal';
 import { Button } from '#/components/ui/button';
@@ -11,6 +11,7 @@ import {
 } from '#/components/ui/dropdown-menu';
 import type { RecipeDetail } from '@heirloom/api-contract';
 import { useNavigate, useRouter } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { ChevronLeft, Link2, MoreVertical } from 'lucide-react';
 import { useState } from 'react';
 
@@ -25,7 +26,11 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await deleteRecipe(recipe.id);
+      await parseResponse(
+        getApiClient().api.v1.recipes[':id'].$delete({
+          param: { id: String(recipe.id) },
+        }),
+      );
       await navigate({ to: '/' });
     } catch {
       alert('Failed to delete recipe. Please try again.');

@@ -1,4 +1,3 @@
-import { processRecipeFile, uploadRecipeFile } from '#/api/imports';
 import { Button } from '#/components/ui/button';
 import {
   Dialog,
@@ -7,9 +6,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
+import { getApiClient } from '#/server/api-client';
+import { getApiErrorMessage } from '#/utils/response';
 import { MAX_RECIPE_FILE_SIZE_BYTES } from '@heirloom/api-contract';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { parseResponse } from 'hono/client';
 import { FileText, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -53,9 +55,12 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
 
       setPhase('uploading');
       const data = await readFileAsBase64(selectedFile);
-      const { uploadId } = await uploadRecipeFile({ data, fileName: selectedFile.name });
+      const fileImport = getApiClient().api.v1['recipe-imports'].file;
+      const { uploadId } = await parseResponse(
+        fileImport.upload.$post({ json: { data, fileName: selectedFile.name } }),
+      );
       setPhase('extracting');
-      return processRecipeFile({ uploadId });
+      return parseResponse(fileImport.process.$post({ json: { uploadId } }));
     },
     onSuccess: (result) => {
       handleClose();
@@ -140,9 +145,10 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
 
           {submitMutation.isError && (
             <p className="text-sm text-destructive">
-              {submitMutation.error instanceof Error
-                ? submitMutation.error.message
-                : 'Failed to process file. Please try again.'}
+              {getApiErrorMessage(
+                submitMutation.error,
+                'Failed to process file. Please try again.',
+              )}
             </p>
           )}
         </div>

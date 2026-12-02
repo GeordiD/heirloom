@@ -1,4 +1,4 @@
-import { fetchShoppingListCreationData, replaceShoppingList } from '#/api/shopping-list';
+import { getApiClient } from '#/server/api-client';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
 import type { ShoppingListItemInput } from '@heirloom/api-contract';
@@ -6,10 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { parseResponse } from 'hono/client';
 
 const creationDataQueryOptions = {
   queryKey: ['shopping-list-creation-data'] as const,
-  queryFn: fetchShoppingListCreationData,
+  queryFn: () => parseResponse(getApiClient().api.v1['shopping-list']['creation-data'].$get()),
 };
 
 export const Route = createFileRoute('/list/create')({
@@ -302,7 +303,11 @@ function CreateShoppingListPage() {
       }
 
       if (items.length > 0) {
-        await replaceShoppingList({ mealPlanId: data.mealPlanId, items });
+        await parseResponse(
+          getApiClient().api.v1['shopping-list'].$put({
+            json: { mealPlanId: data.mealPlanId, items },
+          }),
+        );
       }
 
       await navigate({ to: '/list' });
