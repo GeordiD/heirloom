@@ -28,10 +28,6 @@ export function requireStepContext(): StepContext {
   return context;
 }
 
-export function getStepMetadata() {
-  return requireStepContext().metadata;
-}
-
 export function setStepMetadata(updates: Record<string, unknown>): void {
   const context = requireStepContext();
   Object.assign(context.metadata as object, updates);

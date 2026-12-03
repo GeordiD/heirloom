@@ -46,10 +46,3 @@ export const ingredientMatchSchema = z.object({
 });
 
 export type IngredientMatch = z.infer<typeof ingredientMatchSchema>;
-
-export const standardizedIngredientSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-});
-
-export type StandardizedIngredient = z.infer<typeof standardizedIngredientSchema>;
