@@ -15,8 +15,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { HttpError } from '#src/utils/createError';
-import { apiError } from './errors';
-import { validateJson } from './validation';
+import { apiError } from '#src/utils/errors';
+import { validateJson } from '#src/utils/validation';
 import * as jobs from '#src/jobs/add-recipe/index';
 
 const allowedFileExtensions = new Set(['.txt', '.html', '.htm', '.pdf']);

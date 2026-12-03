@@ -6,8 +6,8 @@ import {
 } from '@heirloom/api-contract';
 import { Hono } from 'hono';
 import { validator } from 'hono/validator';
-import { apiError } from './errors';
-import { validateId, validateJson } from './validation';
+import { apiError } from '#src/utils/errors';
+import { validateId, validateJson } from '#src/utils/validation';
 import { recipeService } from '#src/services/recipeService';
 
 export const recipeRoutes = new Hono()

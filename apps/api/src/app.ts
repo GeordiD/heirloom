@@ -3,7 +3,7 @@ import type { ApiErrorResponse } from '@heirloom/api-contract';
 import { Hono } from 'hono';
 import type { ApplyGlobalResponse } from 'hono/client';
 import { HTTPException } from 'hono/http-exception';
-import { apiError } from '#src/controllers/errors';
+import { apiError } from '#src/utils/errors';
 import { importRoutes } from '#src/controllers/imports';
 import { mealPlanRoutes } from '#src/controllers/meal-plan';
 import { recipeRoutes } from '#src/controllers/recipes';

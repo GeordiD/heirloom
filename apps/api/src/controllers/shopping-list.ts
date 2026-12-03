@@ -5,7 +5,7 @@ import {
   type ShoppingListCreationData,
 } from '@heirloom/api-contract';
 import { Hono } from 'hono';
-import { validateId, validateJson } from './validation';
+import { validateId, validateJson } from '#src/utils/validation';
 import { mealPlanService } from '#src/services/mealPlanService';
 import { recipeService } from '#src/services/recipeService';
 import { shoppingListService } from '#src/services/shoppingListService';

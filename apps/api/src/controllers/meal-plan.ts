@@ -1,6 +1,6 @@
 import { addMealRequestSchema, updateMealCustomTextRequestSchema } from '@heirloom/api-contract';
 import { Hono } from 'hono';
-import { validateId, validateJson } from './validation';
+import { validateId, validateJson } from '#src/utils/validation';
 import { mealPlanService } from '#src/services/mealPlanService';
 
 export const mealPlanRoutes = new Hono()
