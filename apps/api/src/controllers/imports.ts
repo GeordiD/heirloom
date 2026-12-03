@@ -5,7 +5,6 @@ import {
   processRecipeUploadSchema,
   uploadRecipeFileSchema,
   uploadRecipePhotosSchema,
-  type AddRecipeManuallyInput,
   type RecipeImportResult,
   type RecipeUploadResult,
 } from '@heirloom/api-contract';
@@ -18,13 +17,7 @@ import { extname, join } from 'node:path';
 import { HttpError } from '#src/utils/createError';
 import { apiError } from './errors';
 import { validateJson } from './validation';
-
-export interface ImportRouteDependencies {
-  addRecipeByUrl(url: string): Promise<RecipeImportResult>;
-  addRecipeManually(input: AddRecipeManuallyInput): Promise<RecipeImportResult>;
-  addRecipeByFile(uploadId: string): Promise<RecipeImportResult>;
-  addRecipeByPhoto(uploadId: string): Promise<RecipeImportResult>;
-}
+import * as jobs from '#src/jobs/add-recipe/index';
 
 const allowedFileExtensions = new Set(['.txt', '.html', '.htm', '.pdf']);
 const fileSizeMessage = 'File is too large (max 10MB)';
@@ -50,48 +43,46 @@ async function completeImport(c: Context, result: Promise<RecipeImportResult>) {
   }
 }
 
-export function importRoutes(dependencies: ImportRouteDependencies) {
-  return new Hono()
-    .post('/url', validateJson(addRecipeByUrlSchema), (c) =>
-      completeImport(c, dependencies.addRecipeByUrl(c.req.valid('json').url)),
-    )
-    .post('/manual', validateJson(addRecipeManuallySchema), (c) =>
-      completeImport(c, dependencies.addRecipeManually(c.req.valid('json'))),
-    )
-    .post('/file/upload', fileBodyLimit, validateJson(uploadRecipeFileSchema), async (c) => {
-      const { data, fileName } = c.req.valid('json');
-      const ext = extname(fileName).toLowerCase();
-      if (!allowedFileExtensions.has(ext)) {
-        return c.json(apiError('INVALID_INPUT', `Unsupported file type: ${ext}`), 400);
-      }
+export const importRoutes = new Hono()
+  .post('/url', validateJson(addRecipeByUrlSchema), (c) =>
+    completeImport(c, jobs.addRecipeByUrl(c.req.valid('json').url)),
+  )
+  .post('/manual', validateJson(addRecipeManuallySchema), (c) =>
+    completeImport(c, jobs.addRecipeManually(c.req.valid('json'))),
+  )
+  .post('/file/upload', fileBodyLimit, validateJson(uploadRecipeFileSchema), async (c) => {
+    const { data, fileName } = c.req.valid('json');
+    const ext = extname(fileName).toLowerCase();
+    if (!allowedFileExtensions.has(ext)) {
+      return c.json(apiError('INVALID_INPUT', `Unsupported file type: ${ext}`), 400);
+    }
 
-      const file = Buffer.from(data, 'base64');
-      if (file.byteLength > MAX_RECIPE_FILE_SIZE_BYTES) {
-        return c.json(apiError('INVALID_INPUT', fileSizeMessage), 400);
-      }
+    const file = Buffer.from(data, 'base64');
+    if (file.byteLength > MAX_RECIPE_FILE_SIZE_BYTES) {
+      return c.json(apiError('INVALID_INPUT', fileSizeMessage), 400);
+    }
 
-      const uploadId = randomUUID();
-      const dir = join(tmpdir(), 'heirloom-files', uploadId);
-      await mkdir(dir, { recursive: true });
-      await writeFile(join(dir, `recipe${ext}`), file);
-      return c.json({ uploadId } satisfies RecipeUploadResult, 201);
-    })
-    .post('/file/process', validateJson(processRecipeUploadSchema), (c) =>
-      completeImport(c, dependencies.addRecipeByFile(c.req.valid('json').uploadId)),
-    )
-    .post('/photos/upload', photoBodyLimit, validateJson(uploadRecipePhotosSchema), async (c) => {
-      const { photos } = c.req.valid('json');
-      const uploadId = randomUUID();
-      const dir = join(tmpdir(), 'heirloom-photos', uploadId);
-      await mkdir(dir, { recursive: true });
+    const uploadId = randomUUID();
+    const dir = join(tmpdir(), 'heirloom-files', uploadId);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, `recipe${ext}`), file);
+    return c.json({ uploadId } satisfies RecipeUploadResult, 201);
+  })
+  .post('/file/process', validateJson(processRecipeUploadSchema), (c) =>
+    completeImport(c, jobs.addRecipeByFile(c.req.valid('json').uploadId)),
+  )
+  .post('/photos/upload', photoBodyLimit, validateJson(uploadRecipePhotosSchema), async (c) => {
+    const { photos } = c.req.valid('json');
+    const uploadId = randomUUID();
+    const dir = join(tmpdir(), 'heirloom-photos', uploadId);
+    await mkdir(dir, { recursive: true });
 
-      // The compression job detects the format from bytes, not the filename.
-      for (const [index, photo] of photos.entries()) {
-        await writeFile(join(dir, `photo-${index}.img`), Buffer.from(photo.data, 'base64'));
-      }
-      return c.json({ uploadId } satisfies RecipeUploadResult, 201);
-    })
-    .post('/photos/process', validateJson(processRecipeUploadSchema), (c) =>
-      completeImport(c, dependencies.addRecipeByPhoto(c.req.valid('json').uploadId)),
-    );
-}
+    // The compression job detects the format from bytes, not the filename.
+    for (const [index, photo] of photos.entries()) {
+      await writeFile(join(dir, `photo-${index}.img`), Buffer.from(photo.data, 'base64'));
+    }
+    return c.json({ uploadId } satisfies RecipeUploadResult, 201);
+  })
+  .post('/photos/process', validateJson(processRecipeUploadSchema), (c) =>
+    completeImport(c, jobs.addRecipeByPhoto(c.req.valid('json').uploadId)),
+  );

@@ -10,7 +10,18 @@ import {
 } from '@heirloom/api-contract';
 import { serve } from '@hono/node-server';
 import { afterAll, beforeAll, expect, test, vi } from 'vite-plus/test';
-import { createApp } from './app';
+import { recipeService } from '#src/services/recipeService';
+import { app } from './app';
+
+// Automocking evaluates the real modules. Stub client initialization so tests need no credentials.
+vi.mock('#src/db/index', () => ({ getDb: vi.fn() }));
+vi.mock('#src/services/llmService', () => ({ llmService: { generateObject: vi.fn() } }));
+vi.mock('#src/services/recipeService');
+vi.mock('#src/services/mealPlanService');
+vi.mock('#src/services/shoppingListService');
+vi.mock('#src/jobs/add-recipe/index');
+
+const recipes = vi.mocked(recipeService);
 
 const summary = {
   id: 42,
@@ -30,42 +41,9 @@ const recipe: RecipeDetail = {
   instructions: ['Simmer.'],
   notes: [],
 };
-const getRecipeById = vi.fn(async (id: number) => (id === recipe.id ? recipe : null));
-const updateRecipeName = vi.fn(async (id: number) => id === recipe.id);
-const notUsed = () => {
-  throw new Error('Unexpected service call');
-};
-const app = createApp({
-  recipes: {
-    getAllRecipes: async () => [summary],
-    getRecipeById,
-    updateRecipeName,
-    softDeleteRecipe: notUsed,
-    markIngredientDoNotUse: notUsed,
-    upsertIngredientSubstitution: notUsed,
-  },
-  meals: {
-    getMealPlan: notUsed,
-    addMealToDay: notUsed,
-    removeMeal: notUsed,
-    clearAllMeals: notUsed,
-    updateMealCustomText: notUsed,
-  },
-  lists: {
-    getActiveList: notUsed,
-    getUncheckedManualItems: notUsed,
-    addItems: notUsed,
-    addManualItem: notUsed,
-    updateItem: notUsed,
-    deleteItem: notUsed,
-  },
-  imports: {
-    addRecipeByUrl: notUsed,
-    addRecipeManually: notUsed,
-    addRecipeByFile: notUsed,
-    addRecipeByPhoto: notUsed,
-  },
-});
+recipes.getAllRecipes.mockResolvedValue([summary]);
+recipes.getRecipeById.mockImplementation(async (id) => (id === recipe.id ? recipe : null));
+recipes.updateRecipeName.mockImplementation(async (id) => id === recipe.id);
 
 let server: ReturnType<typeof serve>;
 let base: string;
@@ -90,7 +68,7 @@ test('serves the recipe contract over HTTP', async () => {
   const detail = await fetch(`${base}/recipes/0042`);
   expect(detail.status).toBe(200);
   expect(recipeDetailResponseSchema.parse(await detail.json())).toEqual(recipe);
-  expect(getRecipeById).toHaveBeenCalledWith(42);
+  expect(recipes.getRecipeById.mock.calls).toContainEqual([42]);
 });
 
 test.each(['999', 'not-an-id', '2147483648'])('returns a JSON 404 for recipe %s', async (id) => {
@@ -110,11 +88,11 @@ test('validates JSON before calling a recipe mutation', async () => {
   expect(malformed.status).toBe(400);
   expect(apiErrorResponseSchema.parse(await malformed.json()).error.code).toBe('INVALID_INPUT');
   expect((await patch('{"name":0}')).status).toBe(400);
-  expect(updateRecipeName).not.toHaveBeenCalled();
+  expect(recipes.updateRecipeName.mock.calls).toHaveLength(0);
 
   const success = await patch('{"name":"New name"}');
   expect(success.status).toBe(204);
-  expect(updateRecipeName).toHaveBeenCalledWith(42, 'New name');
+  expect(recipes.updateRecipeName.mock.calls).toContainEqual([42, 'New name']);
 });
 
 test('accepts a chunked file upload on the real HTTP listener', async () => {

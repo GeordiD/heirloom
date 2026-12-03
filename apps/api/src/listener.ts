@@ -1,16 +1,5 @@
-import * as imports from '#src/jobs/add-recipe/index';
-import { mealPlanService } from '#src/services/mealPlanService';
-import { recipeService } from '#src/services/recipeService';
-import { shoppingListService } from '#src/services/shoppingListService';
 import { serve } from '@hono/node-server';
-import { createApp } from './app';
-
-const app = createApp({
-  recipes: recipeService,
-  meals: mealPlanService,
-  lists: shoppingListService,
-  imports,
-});
+import { app } from './app';
 
 serve(
   {
