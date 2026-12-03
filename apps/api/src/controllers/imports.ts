@@ -15,7 +15,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { HttpError } from '#server/utils/createError';
+import { HttpError } from '#src/utils/createError';
 import { apiError } from './errors';
 import { validateJson } from './validation';
 

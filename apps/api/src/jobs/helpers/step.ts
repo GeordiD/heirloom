@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
-import { getDb } from '#server/db';
-import { step as stepTable } from '#server/db/schema';
-import { getJobContext, requireJobContext } from '#server/jobs/helpers/jobContext';
+import { getDb } from '#src/db/index';
+import { step as stepTable } from '#src/db/schema';
+import { getJobContext, requireJobContext } from './jobContext';
 import type { StepMetadata } from './stepContext';
 import { getStepContext, stepContext } from './stepContext';
 

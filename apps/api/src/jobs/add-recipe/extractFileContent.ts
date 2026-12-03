@@ -2,8 +2,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { extractText, getDocumentProxy } from 'unpdf';
-import { cleanHtmlContent } from '#server/jobs/add-recipe/scrapeAndCleanContent';
-import { createError } from '#server/utils/createError';
+import { cleanHtmlContent } from './scrapeAndCleanContent';
+import { createError } from '#src/utils/createError';
 
 async function extractPdfText(buffer: Buffer): Promise<string> {
   const pdf = await getDocumentProxy(new Uint8Array(buffer));

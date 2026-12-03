@@ -1,7 +1,7 @@
-import type { ParsedIngredient } from '#server/schemas/ingredientSchema';
-import { parsedIngredientSchema } from '#server/schemas/ingredientSchema';
-import { llmService } from '#server/services/llmService';
-import { createError } from '#server/utils/createError';
+import type { ParsedIngredient } from '#src/schemas/ingredientSchema';
+import { parsedIngredientSchema } from '#src/schemas/ingredientSchema';
+import { llmService } from '#src/services/llmService';
+import { createError } from '#src/utils/createError';
 
 const PARSING_SYSTEM_PROMPT = `You are an expert at parsing recipe ingredient text into structured components.
 

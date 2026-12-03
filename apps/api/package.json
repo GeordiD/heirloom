@@ -3,9 +3,7 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#server/*": "./src/server/*.ts",
-    "#server/db": "./src/server/db/index.ts",
-    "#server/jobs/add-recipe": "./src/server/jobs/add-recipe/index.ts"
+    "#src/*": "./src/*.ts"
   },
   "exports": {
     ".": "./src/index.ts"
@@ -19,7 +17,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
-    "db:seed": "tsx src/server/db/run-seed.ts",
+    "db:seed": "tsx src/db/run-seed.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

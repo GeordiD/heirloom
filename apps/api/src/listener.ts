@@ -1,7 +1,7 @@
-import * as imports from '#server/jobs/add-recipe';
-import { mealPlanService } from '#server/services/mealPlanService';
-import { recipeService } from '#server/services/recipeService';
-import { shoppingListService } from '#server/services/shoppingListService';
+import * as imports from '#src/jobs/add-recipe/index';
+import { mealPlanService } from '#src/services/mealPlanService';
+import { recipeService } from '#src/services/recipeService';
+import { shoppingListService } from '#src/services/shoppingListService';
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
 

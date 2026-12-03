@@ -1,5 +1,5 @@
-import { getDb } from '#server/db';
-import { recipeIngredientSubstitutions, recipeIngredients, recipes } from '#server/db/schema';
+import { getDb } from '#src/db/index';
+import { recipeIngredientSubstitutions, recipeIngredients, recipes } from '#src/db/schema';
 import type { RecipeDetail, RecipeSummary } from '@heirloom/api-contract';
 import { eq } from 'drizzle-orm';
 

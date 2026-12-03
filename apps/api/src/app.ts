@@ -1,13 +1,16 @@
-import { HttpError } from '#server/utils/createError';
+import { HttpError } from '#src/utils/createError';
 import type { ApiErrorResponse } from '@heirloom/api-contract';
 import { Hono } from 'hono';
 import type { ApplyGlobalResponse } from 'hono/client';
 import { HTTPException } from 'hono/http-exception';
-import { apiError } from './http/errors';
-import { importRoutes, type ImportRouteDependencies } from './http/imports';
-import { mealPlanRoutes, type MealPlanRouteService } from './http/meal-plan';
-import { recipeRoutes, type RecipeStore } from './http/recipes';
-import { shoppingListRoutes, type ShoppingListRouteDependencies } from './http/shopping-list';
+import { apiError } from '#src/controllers/errors';
+import { importRoutes, type ImportRouteDependencies } from '#src/controllers/imports';
+import { mealPlanRoutes, type MealPlanRouteService } from '#src/controllers/meal-plan';
+import { recipeRoutes, type RecipeStore } from '#src/controllers/recipes';
+import {
+  shoppingListRoutes,
+  type ShoppingListRouteDependencies,
+} from '#src/controllers/shopping-list';
 
 interface AppDependencies {
   recipes: RecipeStore;

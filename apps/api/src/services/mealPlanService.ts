@@ -1,5 +1,5 @@
-import { getDb } from '#server/db';
-import { mealPlanDays, mealPlanMeals, mealPlans } from '#server/db/schema';
+import { getDb } from '#src/db/index';
+import { mealPlanDays, mealPlanMeals, mealPlans } from '#src/db/schema';
 import type { DayOfWeek, MealPlan, MealPlanMeal, MealType } from '@heirloom/api-contract';
 import { and, eq } from 'drizzle-orm';
 

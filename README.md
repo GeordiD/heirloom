@@ -108,7 +108,7 @@ More information on layouts can be found in the [Layouts documentation](https://
 
 ## API routes
 
-Add `/api/v1` routes to Hono in `apps/api/src/http`. The web uses `hono/client` to infer request and response types from `AppType`. Browser requests use the same-origin web forwarder; SSR calls the API directly using `API_ORIGIN`, which is required in production.
+Add `/api/v1` routes to Hono in `apps/api/src/controllers`. The web uses `hono/client` to infer request and response types from `AppType`. Browser requests use the same-origin web forwarder; SSR calls the API directly using `API_ORIGIN`, which is required in production.
 
 ## Data Fetching
 

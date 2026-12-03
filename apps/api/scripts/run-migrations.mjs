@@ -14,7 +14,7 @@ const pool = new Pool({ connectionString });
 const db = drizzle(pool);
 
 try {
-  const migrationsFolder = fileURLToPath(new URL('../src/server/db/migrations', import.meta.url));
+  const migrationsFolder = fileURLToPath(new URL('../src/db/migrations', import.meta.url));
   await migrate(db, { migrationsFolder });
   console.log('Migrations applied successfully');
 } finally {

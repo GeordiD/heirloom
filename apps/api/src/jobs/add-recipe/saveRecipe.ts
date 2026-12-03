@@ -1,12 +1,12 @@
-import { getDb } from '#server/db';
+import { getDb } from '#src/db/index';
 import {
   recipeIngredientGroups,
   recipeIngredients,
   recipeInstructions,
   recipeNotes,
   recipes,
-} from '#server/db/schema';
-import type { RecipeDataWithMappedIngredients } from '#server/jobs/add-recipe/index';
+} from '#src/db/schema';
+import type { RecipeDataWithMappedIngredients } from './index';
 
 export async function saveRecipe(
   recipeData: RecipeDataWithMappedIngredients,

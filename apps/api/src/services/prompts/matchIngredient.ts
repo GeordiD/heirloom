@@ -1,7 +1,7 @@
-import type { IngredientMatch } from '#server/schemas/ingredientSchema';
-import { ingredientMatchSchema } from '#server/schemas/ingredientSchema';
-import { llmService } from '#server/services/llmService';
-import { createError } from '#server/utils/createError';
+import type { IngredientMatch } from '#src/schemas/ingredientSchema';
+import { ingredientMatchSchema } from '#src/schemas/ingredientSchema';
+import { llmService } from '#src/services/llmService';
+import { createError } from '#src/utils/createError';
 
 const MATCHING_SYSTEM_PROMPT = `You are an expert at matching and standardizing recipe ingredient names.
 

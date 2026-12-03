@@ -1,4 +1,4 @@
-import type { mealPlanService } from '#server/services/mealPlanService';
+import type { mealPlanService } from '#src/services/mealPlanService';
 import { addMealRequestSchema, updateMealCustomTextRequestSchema } from '@heirloom/api-contract';
 import { Hono } from 'hono';
 import { validateId, validateJson } from './validation';

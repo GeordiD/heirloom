@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { createError } from '#server/utils/createError';
+import { createError } from '#src/utils/createError';
 
 export function cleanHtmlContent(html: string): string {
   const $ = cheerio.load(html);

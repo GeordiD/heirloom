@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { UsageStats } from '#server/utils/UsageStats';
+import { UsageStats } from '#src/utils/UsageStats';
 
 export type JobStepEvent =
   | { type: 'step_start'; name: string }

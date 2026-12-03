@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
-import { getDb } from '#server/db';
-import { job as jobTable } from '#server/db/schema';
+import { getDb } from '#src/db/index';
+import { job as jobTable } from '#src/db/schema';
 import type { JobContext, JobEventEmitter } from './jobContext';
 import { jobContext } from './jobContext';
 

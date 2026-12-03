@@ -1,6 +1,6 @@
-import type { mealPlanService } from '#server/services/mealPlanService';
-import type { recipeService } from '#server/services/recipeService';
-import type { shoppingListService } from '#server/services/shoppingListService';
+import type { mealPlanService } from '#src/services/mealPlanService';
+import type { recipeService } from '#src/services/recipeService';
+import type { shoppingListService } from '#src/services/shoppingListService';
 import {
   addShoppingListItemRequestSchema,
   replaceShoppingListRequestSchema,

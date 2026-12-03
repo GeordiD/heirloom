@@ -1,16 +1,16 @@
 import type { AddRecipeManuallyInput } from '@heirloom/api-contract';
-import type { JobEventEmitter } from '#server/jobs/helpers/jobContext';
-import { job } from '#server/jobs/helpers/job';
-import { step } from '#server/jobs/helpers/step';
-import { compressPhotos } from '#server/jobs/add-recipe/compressPhotos';
-import { extractFileContent } from '#server/jobs/add-recipe/extractFileContent';
-import type { MappedIngredientGroup } from '#server/jobs/add-recipe/processIngredients';
-import { processIngredients } from '#server/jobs/add-recipe/processIngredients';
-import { saveRecipe } from '#server/jobs/add-recipe/saveRecipe';
-import { scrapeAndCleanContent } from '#server/jobs/add-recipe/scrapeAndCleanContent';
-import type { RecipeData } from '#server/schemas/recipeSchema';
-import { extractRecipe } from '#server/services/prompts/extractRecipe';
-import { extractRecipeFromPhotos } from '#server/services/prompts/extractRecipeFromPhotos';
+import type { JobEventEmitter } from '#src/jobs/helpers/jobContext';
+import { job } from '#src/jobs/helpers/job';
+import { step } from '#src/jobs/helpers/step';
+import { compressPhotos } from './compressPhotos';
+import { extractFileContent } from './extractFileContent';
+import type { MappedIngredientGroup } from './processIngredients';
+import { processIngredients } from './processIngredients';
+import { saveRecipe } from './saveRecipe';
+import { scrapeAndCleanContent } from './scrapeAndCleanContent';
+import type { RecipeData } from '#src/schemas/recipeSchema';
+import { extractRecipe } from '#src/services/prompts/extractRecipe';
+import { extractRecipeFromPhotos } from '#src/services/prompts/extractRecipeFromPhotos';
 
 export interface RecipeDataWithMappedIngredients extends Omit<RecipeData, 'ingredients'> {
   ingredients: MappedIngredientGroup[];

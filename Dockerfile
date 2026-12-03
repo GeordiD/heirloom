@@ -29,7 +29,7 @@ COPY --from=api-deps /app/node_modules /app/node_modules
 COPY --from=api-deps /app/apps/api/node_modules ./node_modules
 COPY --from=api-build /app/apps/api/dist ./dist
 COPY apps/api/scripts/run-migrations.mjs ./scripts/run-migrations.mjs
-COPY apps/api/src/server/db/migrations ./src/server/db/migrations
+COPY apps/api/src/db/migrations ./src/db/migrations
 ENV NODE_ENV=production HOST=0.0.0.0
 CMD ["node", "dist/listener.mjs"]
 

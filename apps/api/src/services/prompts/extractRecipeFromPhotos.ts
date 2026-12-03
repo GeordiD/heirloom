@@ -1,9 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { RecipeData } from '#server/schemas/recipeSchema';
-import { recipeSchema } from '#server/schemas/recipeSchema';
-import { llmService } from '#server/services/llmService';
-import { createError } from '#server/utils/createError';
+import type { RecipeData } from '#src/schemas/recipeSchema';
+import { recipeSchema } from '#src/schemas/recipeSchema';
+import { llmService } from '#src/services/llmService';
+import { createError } from '#src/utils/createError';
 import { RECIPE_EXTRACTION_GUIDELINES } from './extractRecipe';
 
 export async function extractRecipeFromPhotos(
