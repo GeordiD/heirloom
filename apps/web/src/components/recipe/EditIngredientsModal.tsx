@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '#/components/ui/dialog';
 import { Input } from '#/components/ui/input';
-import type { RecipeDetail } from '@heirloom/api-contract';
+import type { RecipeDetail } from '@heirloom/api';
 import { useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { RefreshCw, Trash2 } from 'lucide-react';

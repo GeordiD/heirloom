@@ -1,6 +1,6 @@
 import {
+  idParamsSchema,
   markIngredientDoNotUseInputSchema,
-  recipeDetailParamsSchema,
   updateRecipeNameInputSchema,
   upsertIngredientSubstitutionInputSchema,
 } from '@heirloom/api-contract';
@@ -8,19 +8,22 @@ import { Hono } from 'hono';
 import { validator } from 'hono/validator';
 import { apiError } from '#src/utils/errors';
 import { validateId, validateJson } from '#src/utils/validation';
-import { recipeService } from '#src/services/recipeService';
+import { recipeService, type RecipeDetail, type RecipeSummary } from '#src/services/recipeService';
 
 export const recipeRoutes = new Hono()
-  .get('/', async (c) => c.json(await recipeService.getAllRecipes(), 200))
+  .get('/', async (c) => c.json<RecipeSummary[], 200>(await recipeService.getAllRecipes(), 200))
   .get(
     '/:id',
     validator('param', (input, c) => {
-      const result = recipeDetailParamsSchema.safeParse(input);
+      const result = idParamsSchema.safeParse(input);
       return result.success ? result.data : c.json(apiError('NOT_FOUND', 'Recipe not found'), 404);
     }),
     async (c) => {
       const recipe = await recipeService.getRecipeById(c.req.valid('param').id);
-      return recipe ? c.json(recipe, 200) : c.json(apiError('NOT_FOUND', 'Recipe not found'), 404);
+      if (!recipe) {
+        return c.json(apiError('NOT_FOUND', 'Recipe not found'), 404);
+      }
+      return c.json<RecipeDetail, 200>(recipe, 200);
     },
   )
   .patch('/:id', validateId, validateJson(updateRecipeNameInputSchema), async (c) => {

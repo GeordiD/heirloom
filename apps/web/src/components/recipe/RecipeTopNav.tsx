@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu';
-import type { RecipeDetail } from '@heirloom/api-contract';
+import type { RecipeDetail } from '@heirloom/api';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { ChevronLeft, Link2, MoreVertical } from 'lucide-react';

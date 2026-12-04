@@ -1,7 +1,7 @@
 import { getApiClient } from '#/server/api-client';
 import { RecipeTopNav } from '#/components/recipe/RecipeTopNav';
 import { Badge } from '#/components/ui/badge';
-import type { RecipeDetail, RecipeIngredient } from '@heirloom/api-contract';
+import type { RecipeDetail, RecipeIngredient } from '@heirloom/api';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { useState } from 'react';

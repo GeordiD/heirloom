@@ -1,6 +1,6 @@
 import { Badge } from '#/components/ui/badge';
 import { Card, CardContent, CardFooter } from '#/components/ui/card';
-import type { RecipeSummary } from '@heirloom/api-contract';
+import type { RecipeSummary } from '@heirloom/api';
 
 export default function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
   return (

@@ -1,7 +1,30 @@
 import { getDb } from '#src/db/index';
 import { recipeIngredientSubstitutions, recipeIngredients, recipes } from '#src/db/schema';
-import type { RecipeDetail, RecipeSummary } from '@heirloom/api-contract';
 import { eq } from 'drizzle-orm';
+
+export type RecipeSummary = {
+  id: number;
+  name: string;
+  prepTime: string | null;
+  cookTime: string | null;
+  totalTime: string | null;
+  servings: string | null;
+  cuisine: string | null;
+};
+
+export type RecipeIngredient = {
+  id: number;
+  name: string;
+  isSubstituted: boolean;
+  isUnused: boolean;
+};
+
+export type RecipeDetail = RecipeSummary & {
+  sourceUrl: string;
+  ingredients: { name: string | null; items: RecipeIngredient[] }[];
+  instructions: string[];
+  notes: string[];
+};
 
 class RecipeService {
   async getAllRecipes(): Promise<RecipeSummary[]> {

@@ -35,15 +35,6 @@ export {
   upsertIngredientSubstitutionInputSchema,
 } from './recipe-writes.ts';
 export {
-  recipeDetailParamsSchema,
-  recipeDetailResponseSchema,
-  recipeListResponseSchema,
-  type RecipeDetail,
-  type RecipeDetailParams,
-  type RecipeIngredient,
-  type RecipeSummary,
-} from './recipes.ts';
-export {
   addShoppingListItemRequestSchema,
   replaceShoppingListRequestSchema,
   shoppingListCreationDataResponseSchema,

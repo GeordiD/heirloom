@@ -1,22 +1,20 @@
 import { readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  apiErrorResponseSchema,
-  recipeDetailResponseSchema,
-  recipeListResponseSchema,
-  recipeUploadResponseSchema,
-  type RecipeDetail,
-} from '@heirloom/api-contract';
+import { apiErrorResponseSchema, recipeUploadResponseSchema } from '@heirloom/api-contract';
 import { serve } from '@hono/node-server';
 import { afterAll, beforeAll, expect, test, vi } from 'vite-plus/test';
 import { recipeService } from '#src/services/recipeService';
 import { app } from './app';
 
+const recipeQueries = vi.hoisted(() => ({ findMany: vi.fn(), findFirst: vi.fn() }));
+
 // Automocking evaluates the real modules. Stub client initialization so tests need no credentials.
-vi.mock('#src/db/index', () => ({ getDb: vi.fn() }));
+vi.mock('#src/db/index', () => ({
+  getDb: async () => ({ query: { recipes: recipeQueries } }),
+}));
 vi.mock('#src/services/llmService', () => ({ llmService: { generateObject: vi.fn() } }));
-vi.mock('#src/services/recipeService');
+vi.mock('#src/services/recipeService', { spy: true });
 vi.mock('#src/services/mealPlanService');
 vi.mock('#src/services/shoppingListService');
 vi.mock('#src/jobs/add-recipe/index');
@@ -32,7 +30,7 @@ const summary = {
   servings: null,
   cuisine: null,
 };
-const recipe: RecipeDetail = {
+const recipe = {
   ...summary,
   sourceUrl: '',
   ingredients: [
@@ -41,8 +39,6 @@ const recipe: RecipeDetail = {
   instructions: ['Simmer.'],
   notes: [],
 };
-recipes.getAllRecipes.mockResolvedValue([summary]);
-recipes.getRecipeById.mockImplementation(async (id) => (id === recipe.id ? recipe : null));
 recipes.updateRecipeName.mockImplementation(async (id) => id === recipe.id);
 
 let server: ReturnType<typeof serve>;
@@ -61,20 +57,45 @@ afterAll(async () => {
 });
 
 test('serves the recipe contract over HTTP', async () => {
+  const row = { ...summary, sourceUrl: '', deletedAt: null };
+  recipeQueries.findMany.mockResolvedValueOnce([row]);
+  recipeQueries.findFirst.mockResolvedValueOnce({
+    ...row,
+    ingredientGroups: [
+      {
+        name: null,
+        ingredients: [
+          { id: 1, ingredient: 'Tomatoes', doNotUse: false, sortOrder: 0, substitutions: [] },
+        ],
+      },
+    ],
+    instructions: [{ instruction: 'Simmer.' }],
+    notes: [],
+  });
+
   const list = await fetch(`${base}/recipes`);
   expect(list.status).toBe(200);
-  expect(recipeListResponseSchema.parse(await list.json())).toEqual([summary]);
+  expect(await list.json()).toStrictEqual([summary]);
 
   const detail = await fetch(`${base}/recipes/0042`);
   expect(detail.status).toBe(200);
-  expect(recipeDetailResponseSchema.parse(await detail.json())).toEqual(recipe);
+  expect(await detail.json()).toStrictEqual(recipe);
   expect(recipes.getRecipeById.mock.calls).toContainEqual([42]);
+});
+
+test('serves an empty recipe list as a JSON array', async () => {
+  recipeQueries.findMany.mockResolvedValueOnce([]);
+  const response = await fetch(`${base}/recipes`);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toStrictEqual([]);
 });
 
 test.each(['999', 'not-an-id', '2147483648'])('returns a JSON 404 for recipe %s', async (id) => {
   const response = await fetch(`${base}/recipes/${id}`);
   expect(response.status).toBe(404);
-  expect(apiErrorResponseSchema.parse(await response.json()).error.code).toBe('NOT_FOUND');
+  expect(await response.json()).toStrictEqual({
+    error: { code: 'NOT_FOUND', message: 'Recipe not found' },
+  });
 });
 
 test('validates JSON before calling a recipe mutation', async () => {
