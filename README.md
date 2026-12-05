@@ -4,16 +4,24 @@ Heirloom uses a [Vite+](https://viteplus.dev/) pnpm workspace. `apps/web` runs T
 
 ## Development
 
-Put `DATABASE_URL` and `ANTHROPIC_API_KEY` in `apps/api/.env.local`. Run from the workspace root:
+Put `DATABASE_URL` (pointing to `localhost:5432`) and `ANTHROPIC_API_KEY` in `apps/api/.env.local`. Run from the workspace root:
 
 ```bash
 vp install
-docker compose up -d postgres
+vp run db
 vp run @heirloom/api#db:migrate
-vp run @heirloom/api#dev
+vp run dev
 ```
 
-In a separate terminal, run `vp run @heirloom/web#dev` and open `http://localhost:3000`. Web SSR and its API forwarder default to `http://127.0.0.1:3001` in development. Set `API_ORIGIN` in the web process environment to override it. Run `vp check` and `vp test run` for validation.
+`vp run db` starts only Postgres and waits for it to be healthy. Run migrations on first setup and after pulling new migrations. If the full Compose stack is already running, stop `app` and `api` first to free port 3000 for the web dev server.
+
+`pnpm db` and `pnpm dev` run the same scripts. Bare `vp dev` starts Vite, not the workspace script. If Compose warns about `ANTHROPIC_API_KEY` during `vp run db`, Postgres does not need that key; the local API loads it from `apps/api/.env.local`.
+
+Open `http://localhost:3000`. Web SSR and its API forwarder default to `http://127.0.0.1:3001` in development. Set `API_ORIGIN` in the web process environment to override it.
+
+To test from a phone on the same Wi-Fi, run `vp run dev:network` instead of `vp run dev` and open the Network URL printed by Vite. Only the web dev server binds to the network; the API stays on loopback and is reachable through the web forwarder. Use this mode on a trusted network.
+
+Run `vp check` and `vp test run` for validation.
 
 ## Production build
 

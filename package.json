@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "db": "docker compose up --wait postgres",
+    "dev": "vp run --filter @heirloom/api --filter @heirloom/web --parallel --log labeled dev",
+    "dev:network": "vp run --filter @heirloom/api --filter @heirloom/web --parallel --log labeled dev:network",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {

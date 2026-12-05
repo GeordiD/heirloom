@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "vp dev --port 3000",
+    "dev:network": "vp run dev --host 0.0.0.0",
     "build": "vp build",
     "start": "node .output/server/index.mjs",
     "preview": "vp preview",
