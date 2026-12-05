@@ -1,5 +1,5 @@
 import { getApiOrigin } from '#/server/api-origin.server';
-import type { ApiErrorResponse } from '@heirloom/api-contract';
+import type { ApiErrorResponse } from '@heirloom/api';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/api/v1/$')({

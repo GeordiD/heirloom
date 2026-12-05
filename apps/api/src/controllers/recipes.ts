@@ -1,9 +1,8 @@
-import { idParamsSchema } from '@heirloom/api-contract';
 import { Hono } from 'hono';
 import { validator } from 'hono/validator';
 import { z } from 'zod';
 import { apiError } from '#src/utils/errors';
-import { validateId, validateJson } from '#src/utils/validation';
+import { idParamsSchema, validateId, validateJson } from '#src/utils/validation';
 import { recipeService, type RecipeDetail, type RecipeSummary } from '#src/services/recipeService';
 
 const updateRecipeNameInputSchema = z.object({ name: z.string().trim().min(1) });

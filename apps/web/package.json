@@ -13,7 +13,6 @@
     "test": "vp test run"
   },
   "dependencies": {
-    "@heirloom/api-contract": "workspace:*",
     "@serwist/window": "^9.5.7",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "latest",

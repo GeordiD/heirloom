@@ -22,7 +22,6 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.20",
-    "@heirloom/api-contract": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "ai": "^7.0.37",
     "cheerio": "^1.2.0",

@@ -1,7 +1,12 @@
-import { idParamsSchema } from '@heirloom/api-contract';
 import { validator } from 'hono/validator';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { apiError } from './errors';
+
+export const idSchema = z.int32().positive();
+
+export const idParamsSchema = z.object({
+  id: z.string().regex(/^\d+$/).transform(Number).pipe(idSchema),
+});
 
 export const validateJson = <Schema extends z.ZodType>(schema: Schema) =>
   validator('json', (input: z.input<Schema>, c) => {

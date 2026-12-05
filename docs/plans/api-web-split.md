@@ -8,16 +8,17 @@ Move Heirloom into a Vite+ monorepo, keep TanStack Start SSR, and put applicatio
 - Local verification passed: `vp check`, all 28 tests, TypeScript, and production builds. Isolated Compose verified migrations, the private API port, SSR and recipe `404`s, writes, and all import paths with a stubbed Anthropic provider. The production web app serves `/sw.js`; temporary Chromium smoke scripts verified navigation, warmed offline reads and reconnect, ingredient edits, and URL, file, and photo import UI. The Chromium scripts were not committed.
 - **Resume at production ingress verification.** No production deployment was performed. Confirm that the forwarded `/api/v1` routes have the same access restrictions as the rest of the app and that the API service has no public port before cutting over. If the existing access restrictions do not cover `/api/v1`, stop and resolve that before deploying. This plan does not define a Phase 4 or a native-client rollout.
 
-## Target layout
+The follow-up contract migration retired `@heirloom/api-contract`. The API now owns request validation and public response types. The phase descriptions below record the original split plan.
 
-| Path                    | Owns                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Workspace root          | `pnpm-workspace.yaml`, one `pnpm-lock.yaml`, shared Vite+ checks, and Docker Compose                       |
-| `apps/web`              | TanStack Start and Nitro, routes and UI, the web `hono/client` setup, the API forwarder, and the PWA       |
-| `apps/api`              | Hono HTTP routes, application services, Postgres and Drizzle migrations, Anthropic, and recipe-import jobs |
-| `packages/api-contract` | Zod request and response schemas, inferred types, and the shared error shape                               |
+## Current layout
 
-Both apps can depend on `@heirloom/api-contract`. It exports framework-independent Zod schemas and their inferred types, not Drizzle models, service types, or Hono route types. Keep the client setup in `apps/web` until there is a second client. The web may import Hono's `AppType` through a type-only public export from `@heirloom/api`, but must not import API implementation at runtime.
+| Path           | Owns                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Workspace root | `pnpm-workspace.yaml`, one `pnpm-lock.yaml`, shared Vite+ checks, and Docker Compose                       |
+| `apps/web`     | TanStack Start and Nitro, routes and UI, the web `hono/client` setup, the API forwarder, and the PWA       |
+| `apps/api`     | Hono HTTP routes, application services, Postgres and Drizzle migrations, Anthropic, and recipe-import jobs |
+
+Keep the client setup in `apps/web` until there is a second client. The web imports `AppType` and named response types from `@heirloom/api` using type-only imports. Neither app imports runtime code from the other. See the [controller guidance](../../apps/api/src/controllers/AGENTS.md) for type ownership.
 
 ## Phase 1: Move to a workspace
 

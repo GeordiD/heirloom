@@ -1,6 +1,6 @@
 # Heirloom
 
-Heirloom uses a [Vite+](https://viteplus.dev/) pnpm workspace. `apps/web` runs TanStack Start and Nitro. `apps/api` runs Hono and owns Postgres, Drizzle migrations, and recipe imports. Both use the Zod schemas in `@heirloom/api-contract`. See the [API split plan](docs/plans/api-web-split.md).
+Heirloom uses a [Vite+](https://viteplus.dev/) pnpm workspace. `apps/web` runs TanStack Start and Nitro. `apps/api` runs Hono and owns Postgres, Drizzle migrations, and recipe imports. The API validates HTTP inputs with Zod. See the [API split plan](docs/plans/api-web-split.md).
 
 ## Development
 

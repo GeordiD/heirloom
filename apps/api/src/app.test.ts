@@ -1,7 +1,6 @@
 import { readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { apiErrorResponseSchema } from '@heirloom/api-contract';
 import { serve } from '@hono/node-server';
 import { afterAll, beforeAll, expect, test, vi } from 'vite-plus/test';
 import { z } from 'zod';
@@ -108,8 +107,15 @@ test('validates JSON before calling a recipe mutation', async () => {
     });
   const malformed = await patch('{');
   expect(malformed.status).toBe(400);
-  expect(apiErrorResponseSchema.parse(await malformed.json()).error.code).toBe('INVALID_INPUT');
-  expect((await patch('{"name":0}')).status).toBe(400);
+  expect(await malformed.json()).toStrictEqual({
+    error: { code: 'INVALID_INPUT', message: 'Malformed JSON' },
+  });
+
+  const invalid = await patch('{"name":0}');
+  expect(invalid.status).toBe(400);
+  expect(await invalid.json()).toStrictEqual({
+    error: { code: 'INVALID_INPUT', message: 'Invalid request body' },
+  });
   expect(recipes.updateRecipeName.mock.calls).toHaveLength(0);
 
   const success = await patch('{"name":"New name"}');
@@ -162,5 +168,7 @@ test.each([false, true])('rejects an oversized upload (chunked: %s)', async (chu
   } as const;
   const response = await fetch(`${base}/recipe-imports/file/upload`, init);
   expect(response.status).toBe(413);
-  expect(apiErrorResponseSchema.parse(await response.json()).error.code).toBe('PAYLOAD_TOO_LARGE');
+  expect(await response.json()).toStrictEqual({
+    error: { code: 'PAYLOAD_TOO_LARGE', message: 'File is too large (max 10MB)' },
+  });
 });

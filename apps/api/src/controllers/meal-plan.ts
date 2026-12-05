@@ -1,7 +1,6 @@
-import { idSchema } from '@heirloom/api-contract';
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { validateId, validateJson } from '#src/utils/validation';
+import { idSchema, validateId, validateJson } from '#src/utils/validation';
 import { mealPlanService, type MealPlan, type MealPlanMeal } from '#src/services/mealPlanService';
 
 const addMealRequestSchema = z.object({

@@ -3,3 +3,4 @@ export type { ShoppingListItemInput } from './controllers/shopping-list';
 export type { MealPlanDay, MealPlanMeal, MealType } from './services/mealPlanService';
 export type { RecipeDetail, RecipeIngredient, RecipeSummary } from './services/recipeService';
 export type { ShoppingList } from './services/shoppingListService';
+export type { ApiErrorResponse } from './utils/errors';
