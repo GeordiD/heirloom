@@ -8,12 +8,14 @@ import {
 } from '#/components/ui/dialog';
 import { getApiClient } from '#/server/api-client';
 import { getApiErrorMessage } from '#/utils/response';
-import { MAX_RECIPE_FILE_SIZE_BYTES } from '@heirloom/api-contract';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { FileText, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+
+// Client-side preflight before base64 encoding. The API enforces its own limit.
+const MAX_RECIPE_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
 interface Props {
   open: boolean;

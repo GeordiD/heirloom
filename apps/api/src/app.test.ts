@@ -1,9 +1,10 @@
 import { readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { apiErrorResponseSchema, recipeUploadResponseSchema } from '@heirloom/api-contract';
+import { apiErrorResponseSchema } from '@heirloom/api-contract';
 import { serve } from '@hono/node-server';
 import { afterAll, beforeAll, expect, test, vi } from 'vite-plus/test';
+import { z } from 'zod';
 import { recipeService } from '#src/services/recipeService';
 import { app } from './app';
 
@@ -131,9 +132,11 @@ test('accepts a chunked file upload on the real HTTP listener', async () => {
   } as const;
   const response = await fetch(`${base}/recipe-imports/file/upload`, init);
   expect(response.status).toBe(201);
-  const { uploadId } = recipeUploadResponseSchema.parse(await response.json());
+  const payload = await response.json();
+  const uploadId = z.uuid().parse(payload.uploadId);
   const dir = join(tmpdir(), 'heirloom-files', uploadId);
   try {
+    expect(payload).toStrictEqual({ uploadId });
     expect(await readFile(join(dir, 'recipe.txt'), 'utf8')).toBe('Hello');
   } finally {
     await rm(dir, { recursive: true, force: true });

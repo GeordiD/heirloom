@@ -1,4 +1,3 @@
-import type { AddRecipeManuallyInput } from '@heirloom/api-contract';
 import type { JobEventEmitter } from '#src/jobs/helpers/jobContext';
 import { job } from '#src/jobs/helpers/job';
 import { step } from '#src/jobs/helpers/step';
@@ -16,10 +15,18 @@ export interface RecipeDataWithMappedIngredients extends Omit<RecipeData, 'ingre
   ingredients: MappedIngredientGroup[];
 }
 
+export type RecipeImportResult = { id: number };
+
+type AddRecipeManuallyInput = {
+  name: string;
+  ingredients: string[];
+  instructions: string[];
+};
+
 export async function addRecipeByUrl(
   url: string,
   onEvent?: JobEventEmitter,
-): Promise<{ id: number }> {
+): Promise<RecipeImportResult> {
   const result = await job(
     'add-recipe',
     async () => {
@@ -47,7 +54,7 @@ export async function addRecipeByUrl(
 export async function addRecipeByPhoto(
   uploadId: string,
   onEvent?: JobEventEmitter,
-): Promise<{ id: number }> {
+): Promise<RecipeImportResult> {
   const result = await job(
     'add-recipe-photo',
     async () => {
@@ -74,7 +81,7 @@ export async function addRecipeManually({
   name,
   ingredients,
   instructions,
-}: AddRecipeManuallyInput): Promise<{ id: number }> {
+}: AddRecipeManuallyInput): Promise<RecipeImportResult> {
   const { result } = await job('add-recipe-manual', async () => {
     const mappedIngredientGroups = await processIngredients({
       ingredients: [{ items: ingredients }],
@@ -95,7 +102,7 @@ export async function addRecipeManually({
 export async function addRecipeByFile(
   uploadId: string,
   onEvent?: JobEventEmitter,
-): Promise<{ id: number }> {
+): Promise<RecipeImportResult> {
   const result = await job(
     'add-recipe-file',
     async () => {

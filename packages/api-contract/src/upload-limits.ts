@@ -1,1 +1,0 @@
-export const MAX_RECIPE_FILE_SIZE_BYTES = 10 * 1024 * 1024;
