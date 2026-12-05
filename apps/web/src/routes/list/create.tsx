@@ -1,7 +1,7 @@
 import { getApiClient } from '#/server/api-client';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import type { ShoppingListItemInput } from '@heirloom/api-contract';
+import type { ShoppingListItemInput } from '@heirloom/api';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react';

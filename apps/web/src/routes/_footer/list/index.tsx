@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu';
-import type { ShoppingList } from '@heirloom/api-contract';
+import type { ShoppingList } from '@heirloom/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { Check, MoreVertical, Plus, Trash2 } from 'lucide-react';

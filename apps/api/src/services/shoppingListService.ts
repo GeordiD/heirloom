@@ -1,10 +1,28 @@
 import { getDb } from '#src/db/index';
 import { mealPlans, shoppingListItems } from '#src/db/schema';
 import { createError } from '#src/utils/createError';
-import type { CarryoverManualItem, ShoppingList, ShoppingListItem } from '@heirloom/api-contract';
 import { and, eq, isNull } from 'drizzle-orm';
 
-export type { ShoppingList } from '@heirloom/api-contract';
+export type ShoppingListItem = {
+  id: number;
+  recipeId: number | null;
+  recipeName: string | null;
+  mealId: number | null;
+  mealCustomText: string | null;
+  ingredientText: string;
+  checked: boolean;
+  sortOrder: number;
+};
+
+export type ShoppingList = {
+  mealPlanId: number;
+  items: ShoppingListItem[];
+};
+
+export type CarryoverManualItem = {
+  id: number;
+  ingredientText: string;
+};
 
 class ShoppingListService {
   async addItems(

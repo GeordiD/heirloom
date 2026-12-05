@@ -21,20 +21,4 @@ export {
   updateRecipeNameInputSchema,
   upsertIngredientSubstitutionInputSchema,
 } from './recipe-writes.ts';
-export {
-  addShoppingListItemRequestSchema,
-  replaceShoppingListRequestSchema,
-  shoppingListCreationDataResponseSchema,
-  shoppingListItemResponseSchema,
-  shoppingListItemsResponseSchema,
-  shoppingListResponseSchema,
-  updateShoppingListItemRequestSchema,
-  type CarryoverManualItem,
-  type ReplaceShoppingListRequest,
-  type ShoppingList,
-  type ShoppingListCreationData,
-  type ShoppingListItem,
-  type ShoppingListItemInput,
-  type UpdateShoppingListItemRequest,
-} from './shopping-list.ts';
 export { MAX_RECIPE_FILE_SIZE_BYTES } from './upload-limits.ts';
