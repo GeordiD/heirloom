@@ -1,7 +1,7 @@
 import { getApiClient } from '#/server/api-client';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import type { MealPlanMeal, MealType } from '@heirloom/api-contract';
+import type { MealPlanMeal, MealType } from '@heirloom/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { parseResponse } from 'hono/client';
 import { Check, Pencil, Plus, X } from 'lucide-react';

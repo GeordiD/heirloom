@@ -1,15 +1,24 @@
-import { addMealRequestSchema, updateMealCustomTextRequestSchema } from '@heirloom/api-contract';
+import { idSchema } from '@heirloom/api-contract';
 import { Hono } from 'hono';
+import { z } from 'zod';
 import { validateId, validateJson } from '#src/utils/validation';
-import { mealPlanService } from '#src/services/mealPlanService';
+import { mealPlanService, type MealPlan, type MealPlanMeal } from '#src/services/mealPlanService';
+
+const addMealRequestSchema = z.object({
+  mealType: z.enum(['lunch', 'dinner']),
+  recipeId: idSchema.optional(),
+  customText: z.string().optional(),
+});
+
+const updateMealCustomTextRequestSchema = z.object({ customText: z.string() });
 
 export const mealPlanRoutes = new Hono()
-  .get('/', async (c) => c.json(await mealPlanService.getMealPlan(), 200))
+  .get('/', async (c) => c.json<MealPlan, 200>(await mealPlanService.getMealPlan(), 200))
   .post('/days/:id/meals', validateId, validateJson(addMealRequestSchema), async (c) => {
     const { id } = c.req.valid('param');
     const { mealType, recipeId, customText } = c.req.valid('json');
     const meal = recipeId !== undefined ? { recipeId } : { customText: customText ?? 'Leftovers' };
-    return c.json(await mealPlanService.addMealToDay(id, mealType, meal), 201);
+    return c.json<MealPlanMeal, 201>(await mealPlanService.addMealToDay(id, mealType, meal), 201);
   })
   .patch('/meals/:id', validateId, validateJson(updateMealCustomTextRequestSchema), async (c) => {
     await mealPlanService.updateMealCustomText(

@@ -17,19 +17,6 @@ export {
   type UploadRecipePhotosInput,
 } from './imports.ts';
 export {
-  addMealRequestSchema,
-  mealPlanMealResponseSchema,
-  mealPlanResponseSchema,
-  updateMealCustomTextRequestSchema,
-  type AddMealRequest,
-  type DayOfWeek,
-  type MealPlan,
-  type MealPlanDay,
-  type MealPlanMeal,
-  type MealType,
-  type UpdateMealCustomTextRequest,
-} from './meal-plan.ts';
-export {
   markIngredientDoNotUseInputSchema,
   updateRecipeNameInputSchema,
   upsertIngredientSubstitutionInputSchema,

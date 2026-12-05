@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from '#/components/ui/dialog';
 import { Input } from '#/components/ui/input';
-import type { MealType } from '@heirloom/api-contract';
+import type { MealType } from '@heirloom/api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseResponse } from 'hono/client';
 import { Plus } from 'lucide-react';

@@ -1,4 +1,4 @@
-import type { MealPlanDay as MealPlanDayType } from '@heirloom/api-contract';
+import type { MealPlanDay as MealPlanDayType } from '@heirloom/api';
 import { MealPlanMealSlot } from './MealPlanMealSlot';
 
 interface Props {

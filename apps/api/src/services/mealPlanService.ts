@@ -1,11 +1,32 @@
 import { getDb } from '#src/db/index';
 import { mealPlanDays, mealPlanMeals, mealPlans } from '#src/db/schema';
-import type { DayOfWeek, MealPlan, MealPlanMeal, MealType } from '@heirloom/api-contract';
 import { and, eq } from 'drizzle-orm';
 
-export type { MealPlanDay, MealPlanMeal, MealType } from '@heirloom/api-contract';
+export type MealType = 'lunch' | 'dinner';
 
-const daysOfWeek: DayOfWeek[] = [
+export type MealPlanMeal = {
+  id: number;
+  recipeId: number | null;
+  recipeName: string | null;
+  customText: string | null;
+  sortOrder: number;
+};
+
+export type MealPlanDay = {
+  id: number;
+  dayOfWeek: DayOfWeek;
+  date: string;
+  lunch: MealPlanMeal[];
+  dinner: MealPlanMeal[];
+};
+
+export type MealPlan = {
+  id: number;
+  weekStartDay: DayOfWeek;
+  days: MealPlanDay[];
+};
+
+const daysOfWeek = [
   'sunday',
   'monday',
   'tuesday',
@@ -13,7 +34,9 @@ const daysOfWeek: DayOfWeek[] = [
   'thursday',
   'friday',
   'saturday',
-];
+] as const;
+
+type DayOfWeek = (typeof daysOfWeek)[number];
 
 const daysMap: Record<DayOfWeek, number> = {
   monday: 0,
