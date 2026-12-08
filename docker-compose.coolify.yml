@@ -1,0 +1,44 @@
+# Production deployment on Coolify (Docker Compose build pack).
+# Uses the Coolify-managed Postgres, so enable "Connect To Predefined Network" for DATABASE_URL to resolve.
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - '3113:3000'
+    environment:
+      API_ORIGIN: http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: &api-build
+      context: .
+      target: api
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:3001/healthz").then(r => { if (!r.ok) process.exit(1) })',
+        ]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+
+  migrate:
+    build: *api-build
+    command: ['node', 'scripts/run-migrations.mjs']
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    # Coolify defaults to unless-stopped, which would rerun this one-shot job.
+    restart: 'no'

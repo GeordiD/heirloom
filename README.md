@@ -32,6 +32,8 @@ vp run @heirloom/api#build
 
 The build outputs are `apps/web/.output` and `apps/api/dist`. Run `docker compose up --build` from the root to deploy both with Postgres. Compose takes `ANTHROPIC_API_KEY` from the shell or root `.env` file. The `migrate` service must succeed before the API starts. Only the web serves HTTP on a published port. Keep the web origin behind the existing access boundary, including its `/api/v1` routes.
 
+Production runs on Coolify with the Docker Compose build pack and [`docker-compose.coolify.yml`](docker-compose.coolify.yml). That file uses the Coolify-managed Postgres instead of its own, so the app needs "Connect To Predefined Network" enabled and `DATABASE_URL` and `ANTHROPIC_API_KEY` set in Coolify.
+
 ## Styling
 
 [Tailwind CSS](https://tailwindcss.com/) is configured in `apps/web/vite.config.ts` and `apps/web/src/styles.css`.
