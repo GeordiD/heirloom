@@ -1,4 +1,5 @@
 import { getApiClient } from '#/server/api-client';
+import { Page } from '#/components/Page';
 import { AddShoppingListItemModal } from '#/components/shopping-list/AddShoppingListItemModal';
 import { Button } from '#/components/ui/button';
 import {
@@ -94,123 +95,119 @@ function ShoppingListPage() {
 
   return (
     <>
-      <div className="flex flex-col max-w-[414px] mx-auto">
-        <header className="sticky top-(--top-bar-offset) z-10 bg-background border-b border-border px-4 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-foreground">Shopping List</h1>
-          <div className="flex items-center gap-2">
-            {isEditMode ? (
+      <Page
+        title="Shopping List"
+        actions={
+          isEditMode ? (
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label="Done editing"
+              onClick={() => setIsEditMode(false)}
+            >
+              <Check size={20} />
+            </Button>
+          ) : (
+            <>
               <Button
                 variant="secondary"
                 size="icon"
-                aria-label="Done editing"
-                onClick={() => setIsEditMode(false)}
+                aria-label="Add item"
+                onClick={() => setIsAddOpen(true)}
               >
-                <Check size={20} />
+                <Plus size={20} />
               </Button>
-            ) : (
-              <>
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  aria-label="Add item"
-                  onClick={() => setIsAddOpen(true)}
-                >
-                  <Plus size={20} />
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="secondary" size="icon" aria-label="More options">
-                      <MoreVertical size={20} />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" sideOffset={8}>
-                    <DropdownMenuItem onSelect={() => setIsEditMode(true)}>
-                      Edit list
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
-            )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondary" size="icon" aria-label="More options">
+                    <MoreVertical size={20} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={8}>
+                  <DropdownMenuItem onSelect={() => setIsEditMode(true)}>
+                    Edit list
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )
+        }
+      >
+        {isPending && !shoppingList ? (
+          <div className="flex justify-center py-12">
+            <div className="text-muted-foreground">Loading shopping list...</div>
           </div>
-        </header>
-
-        <main className="px-4 py-4">
-          {isPending && !shoppingList ? (
-            <div className="flex justify-center py-12">
-              <div className="text-muted-foreground">Loading shopping list...</div>
-            </div>
-          ) : error && !shoppingList ? (
-            <div className="py-12 text-center text-destructive">
-              <p>Failed to load shopping list. Please try again later.</p>
-            </div>
-          ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <p className="text-muted-foreground text-lg">No items in your shopping list</p>
-              <Button className="mt-4" asChild>
-                <Link to="/">Go to Meal Plan</Link>
-              </Button>
-            </div>
-          ) : (
-            <ul className="space-y-2">
-              {items.map((item) => (
-                <li
-                  key={item.id}
-                  className={`flex items-start gap-3 py-2 transition-opacity${item.checked ? ' opacity-50' : ''}`}
+        ) : error && !shoppingList ? (
+          <div className="py-12 text-center text-destructive">
+            <p>Failed to load shopping list. Please try again later.</p>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <p className="text-muted-foreground text-lg">No items in your shopping list</p>
+            <Button className="mt-4" asChild>
+              <Link to="/">Go to Meal Plan</Link>
+            </Button>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {items.map((item) => (
+              <li
+                key={item.id}
+                className={`flex items-start gap-3 py-2 transition-opacity${item.checked ? ' opacity-50' : ''}`}
+              >
+                <button
+                  type="button"
+                  className={`flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors${
+                    item.checked ? ' border-primary bg-primary' : ' border-muted-foreground/40'
+                  }`}
+                  onClick={() => toggleMutation.mutate({ id: item.id, checked: !item.checked })}
                 >
-                  <button
-                    type="button"
-                    className={`flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors${
-                      item.checked ? ' border-primary bg-primary' : ' border-muted-foreground/40'
-                    }`}
-                    onClick={() => toggleMutation.mutate({ id: item.id, checked: !item.checked })}
-                  >
-                    {item.checked && (
-                      <svg
-                        className="w-4 h-4 text-primary-foreground"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={3}
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
-                    )}
-                  </button>
-
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className={`text-foreground text-base break-words${item.checked ? ' line-through' : ''}`}
+                  {item.checked && (
+                    <svg
+                      className="w-4 h-4 text-primary-foreground"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
                     >
-                      {item.ingredientText}
-                    </p>
-                    {(item.recipeName ?? item.mealCustomText) && (
-                      <p className="text-muted-foreground text-sm mt-1">
-                        {item.recipeName ?? item.mealCustomText}
-                      </p>
-                    )}
-                  </div>
-
-                  {isEditMode && (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Delete item"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => deleteMutation.mutate(item.id)}
-                    >
-                      <Trash2 size={18} />
-                    </Button>
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={3}
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
                   )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </main>
-      </div>
+                </button>
+
+                <div className="flex-1 min-w-0">
+                  <p
+                    className={`text-foreground text-base break-words${item.checked ? ' line-through' : ''}`}
+                  >
+                    {item.ingredientText}
+                  </p>
+                  {(item.recipeName ?? item.mealCustomText) && (
+                    <p className="text-muted-foreground text-sm mt-1">
+                      {item.recipeName ?? item.mealCustomText}
+                    </p>
+                  )}
+                </div>
+
+                {isEditMode && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Delete item"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => deleteMutation.mutate(item.id)}
+                  >
+                    <Trash2 size={18} />
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Page>
 
       <AddShoppingListItemModal
         open={isAddOpen}

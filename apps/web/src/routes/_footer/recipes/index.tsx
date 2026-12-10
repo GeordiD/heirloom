@@ -1,3 +1,4 @@
+import { Page } from '#/components/Page';
 import RecipeCard from '#/components/RecipeCard';
 import { Input } from '#/components/ui/input';
 import { getApiClient } from '#/server/api-client';
@@ -29,38 +30,35 @@ function RecipesPage() {
   );
 
   return (
-    <>
-      <main className="mx-auto max-w-4xl px-6 py-4 flex flex-col gap-4 mb-4">
-        <div className="flex items-center gap-4">
-          <h1 className="text-3xl font-bold text-foreground">Recipes</h1>
-          <div className="relative max-w-sm flex-1">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              placeholder="Search recipes..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-        </div>
+    <Page title="Recipes">
+      <div className="relative mb-4">
+        <Search
+          size={16}
+          className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          placeholder="Search recipes..."
+          aria-label="Search recipes"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9"
+        />
+      </div>
 
-        {recipes.length === 0 ? (
-          <div className="py-12 text-center text-muted-foreground">No recipes yet.</div>
-        ) : filtered.length === 0 ? (
-          <div className="py-12 text-center text-muted-foreground">
-            No recipes match &ldquo;{search}&rdquo;.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((recipe) => (
-              <RecipeCard key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        )}
-      </main>
-    </>
+      {recipes.length === 0 ? (
+        <div className="py-12 text-center text-muted-foreground">No recipes yet.</div>
+      ) : filtered.length === 0 ? (
+        <div className="py-12 text-center text-muted-foreground">
+          No recipes match &ldquo;{search}&rdquo;.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {filtered.map((recipe) => (
+            <RecipeCard key={recipe.id} recipe={recipe} />
+          ))}
+        </div>
+      )}
+    </Page>
   );
 }

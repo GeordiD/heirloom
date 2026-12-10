@@ -1,3 +1,4 @@
+import { Page } from '#/components/Page';
 import { MealPlanDay } from '#/components/meal-plan/MealPlanDay';
 import { Button } from '#/components/ui/button';
 import { getApiClient } from '#/server/api-client';
@@ -30,11 +31,7 @@ function MealPlanPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-4xl px-6 py-4">
-        <div className="mb-4">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Meal Plan</h1>
-        </div>
-
+      <Page title="Meal Plan">
         {isPending && !mealPlan ? (
           <div className="flex justify-center py-12">
             <div className="text-muted-foreground">Loading meal plan...</div>
@@ -61,7 +58,7 @@ function MealPlanPage() {
             </Button>
           </div>
         </div>
-      </main>
+      </Page>
     </>
   );
 }
