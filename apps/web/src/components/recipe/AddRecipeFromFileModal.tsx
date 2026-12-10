@@ -99,7 +99,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Add Recipe from File</DialogTitle>
         </DialogHeader>
