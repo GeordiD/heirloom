@@ -9,7 +9,7 @@ import {
 } from '#/components/ui/dropdown-menu';
 import type { ShoppingList } from '@heirloom/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { Check, MoreVertical, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { parseResponse } from 'hono/client';
@@ -147,7 +147,7 @@ function ShoppingListPage() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <p className="text-muted-foreground text-lg">No items in your shopping list</p>
               <Button className="mt-4" asChild>
-                <a href="/meal-plan">Go to Meal Plan</a>
+                <Link to="/">Go to Meal Plan</Link>
               </Button>
             </div>
           ) : (

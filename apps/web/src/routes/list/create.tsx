@@ -3,7 +3,7 @@ import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
 import type { ShoppingListItemInput } from '@heirloom/api';
 import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { parseResponse } from 'hono/client';
@@ -336,7 +336,7 @@ function CreateShoppingListPage() {
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-muted-foreground text-lg mb-4">No meals in your meal plan</p>
             <Button asChild>
-              <a href="/">Go to Meal Plan</a>
+              <Link to="/">Go to Meal Plan</Link>
             </Button>
           </div>
         ) : currentRecipe !== null ? (

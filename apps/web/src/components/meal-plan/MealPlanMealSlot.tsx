@@ -3,6 +3,7 @@ import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
 import type { MealPlanMeal, MealType } from '@heirloom/api';
 import { useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { Check, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
@@ -91,12 +92,13 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
 
             <div className="flex-1 flex items-center justify-between bg-neutral-100 dark:bg-neutral-800 px-3 py-2 rounded text-sm">
               {meal.recipeId ? (
-                <a
-                  href={`/recipes/${meal.recipeId}`}
+                <Link
+                  to="/recipes/$id"
+                  params={{ id: String(meal.recipeId) }}
                   className="flex-1 text-foreground hover:text-primary"
                 >
                   {meal.recipeName}
-                </a>
+                </Link>
               ) : editingMealId === meal.id ? (
                 <Input
                   value={editingText}

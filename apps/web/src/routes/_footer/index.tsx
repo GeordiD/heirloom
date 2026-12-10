@@ -2,7 +2,7 @@ import { MealPlanDay } from '#/components/meal-plan/MealPlanDay';
 import { Button } from '#/components/ui/button';
 import { getApiClient } from '#/server/api-client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 
 const mealPlanQueryOptions = {
@@ -57,7 +57,7 @@ function MealPlanPage() {
               Clear All
             </Button>
             <Button asChild size="lg" className="flex-1">
-              <a href="/list/create">Create Shopping List</a>
+              <Link to="/list/create">Create Shopping List</Link>
             </Button>
           </div>
         </div>
