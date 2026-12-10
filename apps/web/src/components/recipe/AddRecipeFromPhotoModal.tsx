@@ -116,7 +116,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
           {photos.length > 0 && (
             <div className="grid grid-cols-3 gap-2">
               {photos.map((photo, i) => (
-                <div key={photo.objectUrl} className="group relative aspect-square">
+                <div key={photo.objectUrl} className="relative aspect-square">
                   <img
                     src={photo.objectUrl}
                     alt={`Recipe photo ${i + 1}`}
@@ -126,10 +126,10 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
                     type="button"
                     aria-label={`Remove photo ${i + 1}`}
                     disabled={isPending}
-                    className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 disabled:pointer-events-none"
+                    className="absolute top-1 right-1 flex size-7 items-center justify-center rounded-full bg-black/60 text-white disabled:opacity-50"
                     onClick={() => removePhoto(i)}
                   >
-                    <X className="size-3" />
+                    <X className="size-4" />
                   </button>
                 </div>
               ))}
