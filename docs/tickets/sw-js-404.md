@@ -21,9 +21,9 @@ The split branch sets `swDest` to an absolute `.output/public/sw.js` path in `ap
 1. **Serwist runs once per environment.** Its `closeBundle` hook runs for the client, SSR, and Nitro environments. The last run happens after Nitro has recorded `/sw.js` asset metadata, then overwrites the file. In the built image, Nitro's ETag for `/sw.js` does not match the file contents. The size matches only by chance. If a later run changes the file size, Nitro would serve a wrong `Content-Length`. Run Serwist only after Nitro copies public assets, or limit it to one environment that runs late enough. Then confirm the Nitro metadata matches the final file.
 2. **`sw.js` precaches itself** with a revision from an earlier run. Add `globIgnores: ['sw.js']`.
 
-## Open question: secure context
+## Secure context
 
-Browsers register service workers only in a secure context, meaning HTTPS or `localhost`. At `http://friday:3113`, `navigator.serviceWorker` is undefined, so the service worker will not install even after `/sw.js` is served. HTTPS did not respond at `friday:3113` or `friday:443`. Confirm how clients reach the app. If they use plain HTTP, add HTTPS, for example through Coolify's proxy or Tailscale certificates.
+Browsers register service workers only over HTTPS or on `localhost`, and production is plain HTTP. See [https-for-pwa](https-for-pwa.md).
 
 ## Acceptance criteria
 
