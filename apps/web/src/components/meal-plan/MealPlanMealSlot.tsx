@@ -17,7 +17,7 @@ interface Props {
 
 export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
   const queryClient = useQueryClient();
-  const label = mealType === 'lunch' ? 'Lunch' : 'Dinner';
+  const label = mealType === 'lunch' ? 'L' : 'D';
 
   const [editingMealId, setEditingMealId] = useState<number | null>(null);
   const [editingText, setEditingText] = useState('');
@@ -70,7 +70,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
 
   return (
     <div className="flex items-start gap-2">
-      <span className="w-14 shrink-0 pt-2 text-sm text-muted-foreground">{label}</span>
+      <span className="w-6 shrink-0 pt-1.5 font-medium text-foreground">{label}</span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {meals.length === 0 && <span className="py-2 text-sm text-muted-foreground/60">—</span>}
