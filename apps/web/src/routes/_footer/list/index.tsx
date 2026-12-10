@@ -1,5 +1,6 @@
 import { getApiClient } from '#/server/api-client';
 import { Page } from '#/components/Page';
+import { cn } from '#/lib/utils';
 import { AddShoppingListItemModal } from '#/components/shopping-list/AddShoppingListItemModal';
 import { Button } from '#/components/ui/button';
 import {
@@ -149,48 +150,42 @@ function ShoppingListPage() {
             </Button>
           </div>
         ) : (
-          <ul className="space-y-2">
+          <ul>
             {items.map((item) => (
               <li
                 key={item.id}
-                className={`flex items-start gap-3 py-2 transition-opacity${item.checked ? ' opacity-50' : ''}`}
+                className={cn(
+                  'flex items-center gap-2 transition-opacity',
+                  item.checked && 'opacity-50',
+                )}
               >
                 <button
                   type="button"
-                  className={`flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors${
-                    item.checked ? ' border-primary bg-primary' : ' border-muted-foreground/40'
-                  }`}
+                  aria-pressed={item.checked}
+                  className="flex min-w-0 flex-1 items-start gap-3 py-2.5 text-left"
                   onClick={() => toggleMutation.mutate({ id: item.id, checked: !item.checked })}
                 >
-                  {item.checked && (
-                    <svg
-                      className="w-4 h-4 text-primary-foreground"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={3}
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                  )}
-                </button>
-
-                <div className="flex-1 min-w-0">
-                  <p
-                    className={`text-foreground text-base break-words${item.checked ? ' line-through' : ''}`}
+                  <span
+                    className={cn(
+                      'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                      item.checked
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-muted-foreground/40',
+                    )}
                   >
-                    {item.ingredientText}
-                  </p>
-                  {(item.recipeName ?? item.mealCustomText) && (
-                    <p className="text-muted-foreground text-sm mt-1">
-                      {item.recipeName ?? item.mealCustomText}
-                    </p>
-                  )}
-                </div>
+                    {item.checked && <Check size={16} strokeWidth={3} />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block text-foreground', item.checked && 'line-through')}>
+                      {item.ingredientText}
+                    </span>
+                    {(item.recipeName ?? item.mealCustomText) && (
+                      <span className="mt-0.5 block text-sm text-muted-foreground">
+                        {item.recipeName ?? item.mealCustomText}
+                      </span>
+                    )}
+                  </span>
+                </button>
 
                 {isEditMode && (
                   <Button
