@@ -27,6 +27,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         title: 'Heirloom',
       },
+      { name: 'theme-color', content: '#fffdf8', media: '(prefers-color-scheme: light)' },
+      { name: 'theme-color', content: '#22211e', media: '(prefers-color-scheme: dark)' },
     ],
     links: [
       {
