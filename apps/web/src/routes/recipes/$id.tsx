@@ -1,6 +1,7 @@
 import { getApiClient } from '#/server/api-client';
 import { RecipeTopNav } from '#/components/recipe/RecipeTopNav';
 import { Badge } from '#/components/ui/badge';
+import { cn } from '#/lib/utils';
 import type { RecipeDetail, RecipeIngredient } from '@heirloom/api';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
@@ -15,60 +16,66 @@ export const Route = createFileRoute('/recipes/$id')({
   component: RecipePage,
 });
 
+type Tab = 'ingredients' | 'instructions';
+
 function RecipePage() {
   const recipe = Route.useLoaderData();
-  const [activeTab, setActiveTab] = useState<'ingredients' | 'instructions'>('ingredients');
+  const [activeTab, setActiveTab] = useState<Tab>('ingredients');
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto max-w-4xl px-4 py-4">
       <RecipeTopNav recipe={recipe} />
 
-      <div className="flex flex-col gap-4 pb-4">
-        {/* Header */}
-        <div className="flex flex-col gap-4">
-          <h1 className="text-4xl font-bold text-foreground">{recipe.name}</h1>
-          {recipe.cuisine && <Badge variant="secondary">{recipe.cuisine}</Badge>}
-        </div>
+      <header className="mb-6 flex flex-col items-start gap-3">
+        <h1 className="text-3xl font-bold text-foreground lg:text-4xl">{recipe.name}</h1>
+        {recipe.cuisine && <Badge variant="secondary">{recipe.cuisine}</Badge>}
+      </header>
 
-        {/* Mobile tabs */}
-        <div className="flex gap-2 lg:hidden">
-          <button
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${activeTab === 'ingredients' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent/50'}`}
-            onClick={() => setActiveTab('ingredients')}
-          >
-            Ingredients
-          </button>
-          <button
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${activeTab === 'instructions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent/50'}`}
-            onClick={() => setActiveTab('instructions')}
-          >
-            Instructions
-          </button>
-        </div>
+      <div className="mb-6 flex rounded-full bg-muted p-1 lg:hidden">
+        <TabButton tab="ingredients" activeTab={activeTab} onSelect={setActiveTab}>
+          Ingredients
+        </TabButton>
+        <TabButton tab="instructions" activeTab={activeTab} onSelect={setActiveTab}>
+          Instructions
+        </TabButton>
+      </div>
 
-        <hr className="border-border" />
-
-        {/* Mobile: tab-based layout */}
-        <div className="flex flex-col lg:hidden">
-          {activeTab === 'ingredients' && <RecipeIngredients recipe={recipe} />}
-          {activeTab === 'instructions' && (
-            <div className="flex flex-col gap-4">
-              <RecipeInstructions recipe={recipe} />
-              <RecipeNotes recipe={recipe} />
-            </div>
-          )}
-        </div>
-
-        {/* Desktop: two-column layout */}
-        <div className="hidden lg:grid lg:grid-cols-2 lg:gap-8">
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section className={cn(activeTab !== 'ingredients' && 'hidden lg:block')}>
           <RecipeIngredients recipe={recipe} />
-          <div className="flex flex-col gap-4">
-            <RecipeInstructions recipe={recipe} />
-            <RecipeNotes recipe={recipe} />
-          </div>
-        </div>
+        </section>
+        <section
+          className={cn('flex flex-col gap-8', activeTab !== 'instructions' && 'hidden lg:flex')}
+        >
+          <RecipeInstructions recipe={recipe} />
+          <RecipeNotes recipe={recipe} />
+        </section>
       </div>
     </main>
+  );
+}
+
+type TabButtonProps = {
+  tab: Tab;
+  activeTab: Tab;
+  onSelect: (tab: Tab) => void;
+  children: React.ReactNode;
+};
+
+function TabButton({ tab, activeTab, onSelect, children }: TabButtonProps) {
+  const isActive = tab === activeTab;
+  return (
+    <button
+      type="button"
+      aria-pressed={isActive}
+      className={cn(
+        'flex-1 rounded-full py-2 text-sm font-medium transition-colors',
+        isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
+      )}
+      onClick={() => onSelect(tab)}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -77,16 +84,16 @@ type RecipeSectionProps = { recipe: RecipeDetail };
 function RecipeIngredients({ recipe }: RecipeSectionProps) {
   return (
     <div>
-      <h2 className="mb-4 text-2xl font-bold text-foreground">Ingredients</h2>
+      <h2 className="mb-4 hidden text-2xl font-bold text-foreground lg:block">Ingredients</h2>
       <div className="space-y-6">
         {recipe.ingredients.map((group, index) => (
-          <div key={index} className="space-y-2">
+          <div key={index}>
             {group.name && (
-              <h3 className="border-b border-border pb-1 text-lg font-semibold text-muted-foreground">
+              <h3 className="mb-1 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                 {group.name}
               </h3>
             )}
-            <ul className="flex flex-col gap-2">
+            <ul className="divide-y">
               {group.items.map((ingredient, itemIndex) => (
                 <IngredientItem key={itemIndex} ingredient={ingredient} />
               ))}
@@ -100,18 +107,17 @@ function RecipeIngredients({ recipe }: RecipeSectionProps) {
 
 function IngredientItem({ ingredient }: { ingredient: RecipeIngredient }) {
   return (
-    <li className="flex min-h-8 items-start">
-      <span
-        className={
-          ingredient.isUnused
-            ? 'line-through text-muted-foreground'
-            : ingredient.isSubstituted
-              ? 'text-primary'
-              : 'text-foreground'
-        }
-      >
-        {ingredient.name}
-      </span>
+    <li
+      className={cn(
+        'py-2.5',
+        ingredient.isUnused
+          ? 'text-muted-foreground line-through'
+          : ingredient.isSubstituted
+            ? 'text-primary'
+            : 'text-foreground',
+      )}
+    >
+      {ingredient.name}
     </li>
   );
 }
@@ -119,11 +125,11 @@ function IngredientItem({ ingredient }: { ingredient: RecipeIngredient }) {
 function RecipeInstructions({ recipe }: RecipeSectionProps) {
   return (
     <div>
-      <h2 className="mb-4 text-2xl font-bold text-foreground">Instructions</h2>
-      <ol className="space-y-4">
+      <h2 className="mb-4 hidden text-2xl font-bold text-foreground lg:block">Instructions</h2>
+      <ol className="space-y-5">
         {recipe.instructions.map((instruction, index) => (
-          <li key={index} className="flex items-start">
-            <span className="mr-3 mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+          <li key={index} className="flex items-start gap-3">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
               {index + 1}
             </span>
             <span className="leading-relaxed text-foreground">{instruction}</span>
@@ -138,17 +144,15 @@ function RecipeNotes({ recipe }: RecipeSectionProps) {
   if (!recipe.notes.length) return null;
 
   return (
-    <div className="border-t border-border pt-4">
-      <h2 className="mb-4 text-2xl font-bold text-foreground">Notes</h2>
-      <div className="rounded-lg bg-muted p-4">
-        <ul className="space-y-2">
-          {recipe.notes.map((note, index) => (
-            <li key={index} className="text-foreground">
-              {note}
-            </li>
-          ))}
-        </ul>
-      </div>
+    <div>
+      <h2 className="mb-3 text-xl font-bold text-foreground">Notes</h2>
+      <ul className="space-y-2 rounded-lg bg-muted p-4">
+        {recipe.notes.map((note, index) => (
+          <li key={index} className="text-foreground">
+            {note}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

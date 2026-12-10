@@ -31,7 +31,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
           param: { id: String(recipe.id) },
         }),
       );
-      await navigate({ to: '/' });
+      await navigate({ to: '/recipes' });
     } catch {
       alert('Failed to delete recipe. Please try again.');
       setIsDeleting(false);
