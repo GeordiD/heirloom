@@ -111,23 +111,20 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
             Add &ldquo;{search.trim() || 'Leftovers'}&rdquo; without recipe
           </Button>
 
-          <div className="max-h-96 overflow-y-auto space-y-2">
+          <div className="-mx-3 max-h-96 overflow-y-auto">
             {filtered.length === 0 ? (
               <div className="py-8 text-center text-muted-foreground">No recipes found</div>
             ) : (
               filtered.map((recipe) => (
-                <button
+                <label
                   key={recipe.id}
-                  type="button"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded border border-border hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors text-left"
-                  onClick={() => toggleRecipe(recipe.id)}
+                  className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-accent has-checked:bg-muted"
                 >
                   <input
                     type="checkbox"
                     checked={selectedRecipeIds.includes(recipe.id)}
                     onChange={() => toggleRecipe(recipe.id)}
-                    onClick={(e) => e.stopPropagation()}
-                    className="h-4 w-4 rounded"
+                    className="size-5 shrink-0 accent-primary"
                   />
                   <div className="flex-1">
                     <div className="font-medium text-foreground">{recipe.name}</div>
@@ -135,7 +132,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
                       <div className="text-sm text-muted-foreground">{recipe.cuisine}</div>
                     )}
                   </div>
-                </button>
+                </label>
               ))
             )}
           </div>
