@@ -49,27 +49,29 @@ The anise palette vars (defined in `apps/web/src/styles.css`) are the raw color 
 
 | Primitive var    | Light                    | Dark                     |
 | ---------------- | ------------------------ | ------------------------ |
-| `--sea-ink`      | `#173a40`                | `#d7ece8`                |
-| `--sea-ink-soft` | `#416166`                | `#afcdc8`                |
-| `--lagoon-deep`  | `#328f97`                | `#8de5db`                |
-| `--lagoon`       | `#4fb8b2`                | `#60d7cf`                |
-| `--surface`      | `rgba(255,255,255,0.74)` | `rgba(16,30,34,0.8)`     |
-| `--chip-bg`      | `rgba(255,255,255,0.8)`  | `rgba(13,28,32,0.9)`     |
-| `--chip-line`    | `rgba(23,58,64,0.14)`    | `rgba(141,229,219,0.24)` |
-| `--bg-base`      | `#e7f3ec`                | `#0a1418`                |
+| `--sea-ink`      | `#3e3c39`                | `#fffdf8`                |
+| `--sea-ink-soft` | `#86837d`                | `#b7b3ac`                |
+| `--lagoon-deep`  | `#134f4d`                | `#388785`                |
+| `--lagoon`       | `#388785`                | `#83c4ba`                |
+| `--sand`         | `#e8e3db`                | `#302d29`                |
+| `--surface`      | `rgba(255,255,255,0.74)` | `rgba(42,40,37,0.8)`     |
+| `--chip-bg`      | `rgba(255,255,255,0.8)`  | `rgba(62,60,57,0.9)`     |
+| `--chip-line`    | `rgba(19,79,77,0.18)`    | `rgba(131,196,186,0.24)` |
+| `--bg-base`      | `#fffdf8`                | `#22211e`                |
 
 The shadcn semantic vars reference the primitives, and Tailwind's `@theme inline` exposes them as utilities:
 
-| Tailwind utility        | Shadcn var           | Primitive        |
-| ----------------------- | -------------------- | ---------------- |
-| `text-foreground`       | `--foreground`       | `--sea-ink`      |
-| `text-muted-foreground` | `--muted-foreground` | `--sea-ink-soft` |
-| `text-primary`          | `--primary`          | `--lagoon-deep`  |
-| `bg-card`               | `--card`             | `--surface`      |
-| `bg-accent`             | `--accent`           | `--chip-bg`      |
-| `border-border`         | `--border`           | `--chip-line`    |
-| `bg-background`         | `--background`       | `--bg-base`      |
-| `bg-lagoon`             | —                    | `--lagoon`       |
+| Tailwind utility        | Shadcn var           | Primitive                                  |
+| ----------------------- | -------------------- | ------------------------------------------ |
+| `text-foreground`       | `--foreground`       | `--sea-ink`                                |
+| `text-muted-foreground` | `--muted-foreground` | `--sea-ink-soft`                           |
+| `text-primary`          | `--primary`          | `--lagoon-deep` (light), `--lagoon` (dark) |
+| `bg-card`               | `--card`             | `--surface`                                |
+| `bg-accent`             | `--accent`           | `--chip-bg`                                |
+| `bg-muted`              | `--muted`            | `--sand`                                   |
+| `border-border`         | `--border`           | `--chip-line`                              |
+| `bg-background`         | `--background`       | `--bg-base`                                |
+| `bg-lagoon`             | —                    | `--lagoon`                                 |
 
 Dark mode is automatic — switching to the `.dark` class updates the primitive vars, and all semantic utilities follow.
 

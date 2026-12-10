@@ -33,13 +33,13 @@ function RecipePage() {
         {/* Mobile tabs */}
         <div className="flex gap-2 lg:hidden">
           <button
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${activeTab === 'ingredients' ? 'bg-primary text-background' : 'text-muted-foreground hover:bg-accent/50'}`}
+            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${activeTab === 'ingredients' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent/50'}`}
             onClick={() => setActiveTab('ingredients')}
           >
             Ingredients
           </button>
           <button
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${activeTab === 'instructions' ? 'bg-primary text-background' : 'text-muted-foreground hover:bg-accent/50'}`}
+            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${activeTab === 'instructions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent/50'}`}
             onClick={() => setActiveTab('instructions')}
           >
             Instructions
