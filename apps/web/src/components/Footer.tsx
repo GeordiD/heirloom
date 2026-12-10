@@ -1,33 +1,26 @@
-import { Link, useLocation } from '@tanstack/react-router';
-import { BookOpen, CalendarDays, Plus, ShoppingCart } from 'lucide-react';
+import { cn } from '#/lib/utils';
+import { Link, type LinkProps } from '@tanstack/react-router';
+import { BookOpen, CalendarDays, Plus, ShoppingCart, type LucideIcon } from 'lucide-react';
 import React from 'react';
 
-type FooterOptionProps = { icon: React.ReactElement; url: string; label: string };
+type TabProps = { icon: LucideIcon; to: LinkProps['to']; label: string };
 
-const options: FooterOptionProps[] = [
-  {
-    icon: <CalendarDays size={20} />,
-    url: '/',
-    label: 'Meal Plan',
-  },
-  {
-    icon: <BookOpen size={20} />,
-    url: '/recipes',
-    label: 'Recipe List',
-  },
-  {
-    icon: <ShoppingCart size={20} />,
-    url: '/list',
-    label: 'Shopping List',
-  },
+const tabs: TabProps[] = [
+  { icon: CalendarDays, to: '/', label: 'Meal Plan' },
+  { icon: BookOpen, to: '/recipes', label: 'Recipe List' },
+  { icon: ShoppingCart, to: '/list', label: 'Shopping List' },
 ];
 
 export function Footer() {
   return (
-    <div className="max-w-120 mx-auto h-full flex gap-3">
-      <BigFooter />
+    <div className="mx-auto flex h-full max-w-120 gap-3">
+      <FloatingContainer className="grow">
+        {tabs.map((tab) => (
+          <Tab key={tab.label} {...tab} />
+        ))}
+      </FloatingContainer>
       <FloatingContainer>
-        <FooterOption icon={<Plus size={20} />} url="/add" label="Add Recipe" />
+        <Tab icon={Plus} to="/add" label="Add Recipe" />
       </FloatingContainer>
     </div>
   );
@@ -35,54 +28,34 @@ export function Footer() {
 
 function FloatingContainer({
   children,
-  className = '',
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <div
-      className={`relative flex items-center justify-between gap-2 h-full px-1 py-2 rounded-full border-2 border-border bg-card ${className}`}
+      className={cn(
+        'flex h-full items-center gap-1 rounded-full border bg-card p-1 shadow-lg backdrop-blur-md',
+        className,
+      )}
     >
       {children}
     </div>
   );
 }
 
-function BigFooter() {
-  const location = useLocation();
-  const activeIndex = options.findIndex((o) => o.url === location.pathname);
-
-  const showPill = activeIndex >= 0 && activeIndex <= 2;
-
+function Tab({ icon: Icon, to, label }: TabProps) {
   return (
-    <FloatingContainer className="grow">
-      {options.map((props) => (
-        <FooterOption key={props.url} {...props} />
-      ))}
-      {showPill && (
-        <span
-          className="absolute rounded-full h-11 w-[calc((100%-1.5rem)/3)] bg-secondary bottom-1 transition-[left,opacity] duration-200 ease-out"
-          style={{
-            left: `calc(0.25rem + ${activeIndex} * ((100% - 1.5rem) / 3 + 0.5rem))`,
-            opacity: showPill ? 1 : 0,
-          }}
-        />
-      )}
-    </FloatingContainer>
-  );
-}
-
-function FooterOption({ icon, url, label }: FooterOptionProps) {
-  const location = useLocation();
-  const isActive = location.pathname == url;
-
-  const defaultClasses = 'rounded-full p-3 transition grow flex justify-center z-10';
-  const activeClasses = isActive ? 'text-red-700 dark:text-red-400' : '';
-
-  return (
-    <Link to={url} aria-label={label} className={[defaultClasses, activeClasses].join(' ')}>
-      {icon}
+    <Link
+      to={to}
+      aria-label={label}
+      activeOptions={{ exact: true }}
+      className="flex h-full grow items-center justify-center rounded-full px-3 transition-colors"
+      activeProps={{ className: 'bg-secondary text-primary' }}
+      inactiveProps={{ className: 'text-muted-foreground hover:text-foreground' }}
+    >
+      <Icon size={20} />
     </Link>
   );
 }
