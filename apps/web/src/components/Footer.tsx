@@ -1,5 +1,5 @@
 import { cn } from '#/lib/utils';
-import { Link, type LinkProps } from '@tanstack/react-router';
+import { Link, useLocation, type LinkProps } from '@tanstack/react-router';
 import { BookOpen, CalendarDays, Plus, ShoppingCart, type LucideIcon } from 'lucide-react';
 import React from 'react';
 
@@ -12,15 +12,32 @@ const tabs: TabProps[] = [
 ];
 
 export function Footer() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const activeIndex = tabs.findIndex((tab) => tab.to === pathname);
+
   return (
     <div className="mx-auto flex h-full max-w-120 gap-3">
       <FloatingContainer className="grow">
-        {tabs.map((tab) => (
-          <Tab key={tab.label} {...tab} />
-        ))}
+        <div className="relative grid h-full grow grid-cols-3 gap-1">
+          {activeIndex >= 0 && (
+            <span
+              aria-hidden
+              className="absolute inset-y-0 left-0 w-[calc((100%-0.5rem)/3)] rounded-full bg-secondary transition-transform duration-200 ease-out"
+              style={{ transform: `translateX(calc(${activeIndex} * (100% + 0.25rem)))` }}
+            />
+          )}
+          {tabs.map((tab) => (
+            <Tab key={tab.label} {...tab} />
+          ))}
+        </div>
       </FloatingContainer>
       <FloatingContainer>
-        <Tab icon={Plus} to="/add" label="Add Recipe" />
+        <Tab
+          icon={Plus}
+          to="/add"
+          label="Add Recipe"
+          className="data-[status=active]:bg-secondary"
+        />
       </FloatingContainer>
     </div>
   );
@@ -45,15 +62,16 @@ function FloatingContainer({
   );
 }
 
-function Tab({ icon: Icon, to, label }: TabProps) {
+function Tab({ icon: Icon, to, label, className }: TabProps & { className?: string }) {
   return (
     <Link
       to={to}
       aria-label={label}
       activeOptions={{ exact: true }}
-      className="flex h-full grow items-center justify-center rounded-full px-3 transition-colors"
-      activeProps={{ className: 'bg-secondary text-primary' }}
-      inactiveProps={{ className: 'text-muted-foreground hover:text-foreground' }}
+      className={cn(
+        'relative flex h-full grow items-center justify-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary',
+        className,
+      )}
     >
       <Icon size={20} />
     </Link>
