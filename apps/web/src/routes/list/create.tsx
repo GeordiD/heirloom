@@ -4,7 +4,7 @@ import { Input } from '#/components/ui/input';
 import type { ShoppingListItemInput } from '@heirloom/api';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { parseResponse } from 'hono/client';
 
@@ -318,9 +318,14 @@ function CreateShoppingListPage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-var(--top-bar-offset))] max-w-[414px] flex-col">
-      <header className="shrink-0 bg-background border-b border-border px-4 py-4">
+    <div className="mx-auto flex h-[calc(100dvh-var(--top-bar-offset))] max-w-2xl flex-col">
+      <header className="flex shrink-0 items-baseline justify-between gap-3 border-b px-4 py-4">
         <h1 className="text-2xl font-bold text-foreground">Select Ingredients</h1>
+        {totalSteps > 0 && (
+          <span className="shrink-0 text-sm text-muted-foreground">
+            Step {currentStep + 1} of {totalSteps}
+          </span>
+        )}
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-6">
@@ -334,174 +339,122 @@ function CreateShoppingListPage() {
           </div>
         ) : totalSteps === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground text-lg mb-4">No meals in your meal plan</p>
+            <p className="mb-4 text-lg text-muted-foreground">No meals in your meal plan</p>
             <Button asChild>
               <Link to="/">Go to Meal Plan</Link>
             </Button>
           </div>
         ) : currentRecipe !== null ? (
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-foreground">{currentRecipe.name}</h2>
-              <p className="text-muted-foreground">Select ingredients to add to list</p>
-            </div>
+          <Step title={currentRecipe.name} description="Select ingredients to add to list">
+            {currentRecipe.ingredients.map((ingredient) => (
+              <IngredientRow
+                key={ingredient.id}
+                selected={ingredient.selected}
+                onToggle={() => toggleIngredient(ingredient.id)}
+              >
+                <Input
+                  value={ingredient.text}
+                  onChange={(e) => updateIngredientText(ingredient.id, e.target.value)}
+                />
+              </IngredientRow>
+            ))}
 
-            <div className="text-sm text-muted-foreground">
-              Step {currentStep + 1} of {totalSteps}
-            </div>
-
-            <div className="space-y-3">
-              {currentRecipe.ingredients.map((ingredient) => (
-                <div key={ingredient.id} className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={ingredient.selected}
-                    onChange={() => toggleIngredient(ingredient.id)}
-                    className="mt-2.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
-                  />
-                  <div className="flex-1">
-                    <Input
-                      value={ingredient.text}
-                      onChange={(e) => updateIngredientText(ingredient.id, e.target.value)}
-                    />
-                  </div>
+            {currentRecipe.ingredients.length === 0 &&
+              currentRecipe.additionalIngredients.length === 0 && (
+                <div className="py-8 text-center text-muted-foreground">
+                  No ingredients available for this recipe
                 </div>
-              ))}
+              )}
 
-              {currentRecipe.ingredients.length === 0 &&
-                currentRecipe.additionalIngredients.length === 0 && (
-                  <div className="text-center py-8 text-muted-foreground">
-                    No ingredients available for this recipe
-                  </div>
-                )}
+            {currentRecipe.additionalIngredients.map((ingredient) => (
+              <IngredientRow
+                key={`additional-${ingredient.id}`}
+                selected={ingredient.selected}
+                onToggle={() => toggleAdditionalIngredient(ingredient.id)}
+              >
+                <Input
+                  value={ingredient.text}
+                  onChange={(e) => updateAdditionalIngredientText(ingredient.id, e.target.value)}
+                />
+              </IngredientRow>
+            ))}
 
-              {currentRecipe.additionalIngredients.map((ingredient) => (
-                <div key={`additional-${ingredient.id}`} className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={ingredient.selected}
-                    onChange={() => toggleAdditionalIngredient(ingredient.id)}
-                    className="mt-2.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
-                  />
-                  <div className="flex-1">
-                    <Input
-                      value={ingredient.text}
-                      onChange={(e) =>
-                        updateAdditionalIngredientText(ingredient.id, e.target.value)
-                      }
-                    />
-                  </div>
-                </div>
-              ))}
-
-              <div className="flex items-start gap-3">
-                <div className="w-4" />
-                <div className="flex-1">
+            <form
+              className="flex items-center gap-2 pl-8"
+              onSubmit={(e) => {
+                e.preventDefault();
+                addAdditionalIngredient();
+              }}
+            >
+              <Input
+                value={additionalIngredientText}
+                placeholder="Additional ingredient..."
+                onChange={(e) => setAdditionalIngredientText(e.target.value)}
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                size="icon"
+                aria-label="Add ingredient"
+                disabled={!additionalIngredientText.trim()}
+              >
+                <Plus />
+              </Button>
+            </form>
+          </Step>
+        ) : currentCustomMeal !== null ? (
+          <Step
+            title={currentCustomMeal.name}
+            description="Add any ingredients you need for this meal"
+          >
+            {currentCustomMeal.ingredients.length === 0 ? (
+              <div className="py-8 text-center text-muted-foreground">
+                No ingredients added yet.
+              </div>
+            ) : (
+              currentCustomMeal.ingredients.map((ingredient) => (
+                <IngredientRow
+                  key={ingredient.id}
+                  selected={ingredient.selected}
+                  onToggle={() => toggleCustomIngredient(ingredient.id)}
+                >
                   <Input
-                    value={additionalIngredientText}
-                    placeholder="Additional ingredient..."
-                    onChange={(e) => setAdditionalIngredientText(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') addAdditionalIngredient();
-                    }}
+                    value={ingredient.text}
+                    placeholder="Enter ingredient..."
+                    onChange={(e) => updateCustomIngredientText(ingredient.id, e.target.value)}
                   />
-                </div>
-                {additionalIngredientText.trim() && (
                   <Button
                     variant="ghost"
-                    size="icon-sm"
-                    className="mt-1"
-                    onClick={addAdditionalIngredient}
+                    size="icon"
+                    aria-label="Remove ingredient"
+                    onClick={() => removeCustomIngredient(ingredient.id)}
                   >
-                    <Check size={16} />
+                    <Trash2 />
                   </Button>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : currentCustomMeal !== null ? (
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Pencil size={20} className="text-muted-foreground" />
-                <h2 className="text-2xl font-bold text-foreground">{currentCustomMeal.name}</h2>
-              </div>
-              <p className="text-muted-foreground">Add any ingredients you need for this meal</p>
-            </div>
+                </IngredientRow>
+              ))
+            )}
 
-            <div className="text-sm text-muted-foreground">
-              Step {currentStep + 1} of {totalSteps}
-            </div>
-
-            <Button variant="outline" onClick={addCustomIngredient}>
-              <Plus size={16} />
+            <Button variant="outline" className="self-start" onClick={addCustomIngredient}>
+              <Plus />
               Add Ingredient
             </Button>
-
-            <div className="space-y-3">
-              {currentCustomMeal.ingredients.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  No ingredients added yet. Click &ldquo;Add Ingredient&rdquo; to add items.
-                </div>
-              ) : (
-                currentCustomMeal.ingredients.map((ingredient) => (
-                  <div key={ingredient.id} className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={ingredient.selected}
-                      onChange={() => toggleCustomIngredient(ingredient.id)}
-                      className="mt-2.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
-                    />
-                    <div className="flex-1">
-                      <Input
-                        value={ingredient.text}
-                        placeholder="Enter ingredient..."
-                        onChange={(e) => updateCustomIngredientText(ingredient.id, e.target.value)}
-                      />
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="mt-1"
-                      onClick={() => removeCustomIngredient(ingredient.id)}
-                    >
-                      <Trash2 size={16} />
-                    </Button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          </Step>
         ) : isManualItemsStep ? (
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-foreground">Previous Items</h2>
-              <p className="text-muted-foreground">
-                These items manually added to your last list that are still unchecked. Unselect any
-                you don&apos;t want to carry over to this list.
-              </p>
-            </div>
-
-            <div className="text-sm text-muted-foreground">
-              Step {currentStep + 1} of {totalSteps}
-            </div>
-
-            <div className="space-y-3">
-              {manualItems.map((item) => (
-                <div key={item.id} className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={item.selected}
-                    onChange={() => toggleManualItem(item.id)}
-                    className="mt-2.5 h-4 w-4 rounded border-border accent-primary cursor-pointer"
-                  />
-                  <div className="flex-1">
-                    <Input value={item.text} readOnly />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <Step
+            title="Previous Items"
+            description="Items you added by hand to your last list that are still unchecked. Unselect any you don't want to carry over."
+          >
+            {manualItems.map((item) => (
+              <IngredientRow
+                key={item.id}
+                selected={item.selected}
+                onToggle={() => toggleManualItem(item.id)}
+              >
+                <span className="text-foreground">{item.text}</span>
+              </IngredientRow>
+            ))}
+          </Step>
         ) : null}
       </main>
 
@@ -529,5 +482,35 @@ function CreateShoppingListPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+type StepProps = { title: string; description: string; children: React.ReactNode };
+
+function Step({ title, description, children }: StepProps) {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="space-y-1">
+        <h2 className="text-xl font-bold text-foreground">{title}</h2>
+        <p className="text-muted-foreground">{description}</p>
+      </div>
+      <div className="flex flex-col gap-3">{children}</div>
+    </div>
+  );
+}
+
+type IngredientRowProps = { selected: boolean; onToggle: () => void; children: React.ReactNode };
+
+function IngredientRow({ selected, onToggle, children }: IngredientRowProps) {
+  return (
+    <label className="flex items-center gap-3">
+      <input
+        type="checkbox"
+        checked={selected}
+        onChange={onToggle}
+        className="size-5 shrink-0 cursor-pointer accent-primary"
+      />
+      <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
+    </label>
   );
 }
