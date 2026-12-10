@@ -11,11 +11,7 @@ export default function NavBar() {
             <HeirloomLogo className="h-6" />
           </Link>
 
-          <div className="flex items-center gap-1">
-            <div className="ml-1">
-              <ThemeToggle />
-            </div>
-          </div>
+          <ThemeToggle />
         </div>
       </nav>
       <div className="h-(--top-bar-offset)" />
