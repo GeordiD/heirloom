@@ -55,14 +55,12 @@ Remove `cn` (`clsx` + `tailwind-merge`). Use `clsx` directly and drop `tailwind-
 
 ## Tickets
 
-| #   | Ticket                                                                                  | Blocked by |
-| --- | --------------------------------------------------------------------------------------- | ---------- |
-| 0   | Playwright acceptance tests (stub, scoped in its own session)                           | None       |
-| 1   | Foundation: install, provider, theme, CSS layers                                        | 0          |
-| 2   | Color scheme manager                                                                    | 1          |
-| 3   | Components: Button/ActionIcon, form controls, Card, Badge, Menu                         | 1          |
-| 4   | Modals: Dialog -> `Modal`                                                               | 3          |
-| 5   | Remove `cn`                                                                             | 2, 3, 4    |
-| 6   | Cleanup: `ui/` wrappers, radix-ui, cva, tw-animate-css, `components.json`, tokens, docs | 5          |
-
-Numbers here are ticket order, not issue numbers.
+| Issue | Ticket                                                                                  | Blocked by |
+| ----- | --------------------------------------------------------------------------------------- | ---------- |
+| #1    | Playwright acceptance tests (stub, scoped in its own session)                           | None       |
+| #2    | Foundation: install, provider, theme, CSS layers                                        | #1         |
+| #3    | Color scheme manager                                                                    | #2         |
+| #4    | Components: Button/ActionIcon, form controls, Card, Badge, Menu                         | #2         |
+| #5    | Modals: Dialog -> `Modal`                                                               | #4         |
+| #6    | Remove `cn`                                                                             | #3, #4, #5 |
+| #7    | Cleanup: `ui/` wrappers, radix-ui, cva, tw-animate-css, `components.json`, tokens, docs | #6         |
