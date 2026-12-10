@@ -21,6 +21,7 @@ function MealPlanPage() {
   const { data: mealPlan, isPending, error } = useQuery(mealPlanQueryOptions);
 
   async function handleClearAll() {
+    if (!window.confirm('Clear all meals from this week?')) return;
     try {
       await parseResponse(getApiClient().api.v1['meal-plan'].meals.$delete());
       await queryClient.invalidateQueries({ queryKey: ['meal-plan'] });
@@ -30,35 +31,31 @@ function MealPlanPage() {
   }
 
   return (
-    <>
-      <Page title="Meal Plan">
-        {isPending && !mealPlan ? (
-          <div className="flex justify-center py-12">
-            <div className="text-muted-foreground">Loading meal plan...</div>
-          </div>
-        ) : error && !mealPlan ? (
-          <div className="py-12 text-center text-destructive">
-            <p>Failed to load meal plan. Please try again later.</p>
-          </div>
-        ) : mealPlan ? (
-          <div className="space-y-6">
-            {mealPlan.days.map((day) => (
-              <MealPlanDay key={day.id} day={day} />
-            ))}
-          </div>
-        ) : null}
-
-        <div className="bg-background border-t border-border p-4">
-          <div className="mx-auto max-w-4xl flex gap-3">
-            <Button variant="outline" size="lg" onClick={() => void handleClearAll()}>
-              Clear All
-            </Button>
-            <Button asChild size="lg" className="flex-1">
-              <Link to="/list/create">Create Shopping List</Link>
-            </Button>
-          </div>
+    <Page title="Meal Plan">
+      {isPending && !mealPlan ? (
+        <div className="flex justify-center py-12">
+          <div className="text-muted-foreground">Loading meal plan...</div>
         </div>
-      </Page>
-    </>
+      ) : error && !mealPlan ? (
+        <div className="py-12 text-center text-destructive">
+          <p>Failed to load meal plan. Please try again later.</p>
+        </div>
+      ) : mealPlan ? (
+        <div className="space-y-3">
+          {mealPlan.days.map((day) => (
+            <MealPlanDay key={day.id} day={day} />
+          ))}
+        </div>
+      ) : null}
+
+      <div className="mt-6 flex gap-3">
+        <Button variant="outline" size="lg" onClick={() => void handleClearAll()}>
+          Clear All
+        </Button>
+        <Button asChild size="lg" className="flex-1">
+          <Link to="/list/create">Create Shopping List</Link>
+        </Button>
+      </div>
+    </Page>
   );
 }

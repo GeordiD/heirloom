@@ -17,7 +17,7 @@ interface Props {
 
 export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
   const queryClient = useQueryClient();
-  const label = mealType === 'lunch' ? 'L' : 'D';
+  const label = mealType === 'lunch' ? 'Lunch' : 'Dinner';
 
   const [editingMealId, setEditingMealId] = useState<number | null>(null);
   const [editingText, setEditingText] = useState('');
@@ -69,96 +69,80 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
   }
 
   return (
-    <div className="space-y-1">
-      {meals.length === 0 ? (
-        <div className="flex items-center gap-3">
-          <div className="w-6 font-medium text-foreground">{label}</div>
-          <div className="flex-1 text-sm text-muted-foreground">No meals</div>
-          <div className="w-8">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={() => setModalOpen(true)}
-            >
-              <Plus size={16} />
-            </Button>
+    <div className="flex items-start gap-2">
+      <span className="w-14 shrink-0 pt-2 text-sm text-muted-foreground">{label}</span>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        {meals.length === 0 && <span className="py-2 text-sm text-muted-foreground/60">—</span>}
+        {meals.map((meal) => (
+          <div
+            key={meal.id}
+            className="flex min-h-9 items-center gap-1 rounded-md bg-muted pl-3 text-sm"
+          >
+            {meal.recipeId ? (
+              <Link
+                to="/recipes/$id"
+                params={{ id: String(meal.recipeId) }}
+                className="flex-1 py-2 text-foreground hover:text-primary"
+              >
+                {meal.recipeName}
+              </Link>
+            ) : editingMealId === meal.id ? (
+              <Input
+                value={editingText}
+                aria-label="Meal name"
+                className="h-7 flex-1 bg-background"
+                autoFocus
+                onChange={(e) => setEditingText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void saveEditing(meal.id);
+                  if (e.key === 'Escape') cancelEditing();
+                }}
+                onBlur={cancelEditing}
+              />
+            ) : (
+              <button
+                type="button"
+                className="flex flex-1 items-center gap-2 py-2 text-left text-foreground hover:text-primary"
+                onClick={() => startEditing(meal)}
+              >
+                <Pencil size={14} className="shrink-0 text-muted-foreground" />
+                {meal.customText}
+              </button>
+            )}
+
+            {editingMealId === meal.id ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Save meal"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => void saveEditing(meal.id)}
+              >
+                <Check />
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Remove meal"
+                onClick={() => void handleRemoveMeal(meal.id)}
+              >
+                <X />
+              </Button>
+            )}
           </div>
-        </div>
-      ) : (
-        meals.map((meal, index) => (
-          <div key={meal.id} className="flex items-center gap-3">
-            <div className="w-6 font-medium text-foreground">{index === 0 ? label : ''}</div>
+        ))}
+      </div>
 
-            <div className="flex-1 flex items-center justify-between bg-neutral-100 dark:bg-neutral-800 px-3 py-2 rounded text-sm">
-              {meal.recipeId ? (
-                <Link
-                  to="/recipes/$id"
-                  params={{ id: String(meal.recipeId) }}
-                  className="flex-1 text-foreground hover:text-primary"
-                >
-                  {meal.recipeName}
-                </Link>
-              ) : editingMealId === meal.id ? (
-                <Input
-                  value={editingText}
-                  className="h-6 flex-1 text-sm"
-                  autoFocus
-                  onChange={(e) => setEditingText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') void saveEditing(meal.id);
-                    if (e.key === 'Escape') cancelEditing();
-                  }}
-                  onBlur={cancelEditing}
-                />
-              ) : (
-                <button
-                  type="button"
-                  className="flex items-center gap-2 text-foreground hover:text-primary flex-1 text-left"
-                  onClick={() => startEditing(meal)}
-                >
-                  <Pencil size={14} className="text-muted-foreground shrink-0" />
-                  {meal.customText}
-                </button>
-              )}
-
-              {editingMealId === meal.id ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 w-6 p-0 ml-1"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => void saveEditing(meal.id)}
-                >
-                  <Check size={14} />
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 w-6 p-0 ml-1"
-                  onClick={() => void handleRemoveMeal(meal.id)}
-                >
-                  <X size={14} />
-                </Button>
-              )}
-            </div>
-
-            <div className="w-8">
-              {index === 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => setModalOpen(true)}
-                >
-                  <Plus size={16} />
-                </Button>
-              )}
-            </div>
-          </div>
-        ))
-      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={`Add ${mealType}`}
+        onClick={() => setModalOpen(true)}
+      >
+        <Plus />
+      </Button>
 
       <MealPlanRecipeModal
         open={modalOpen}
