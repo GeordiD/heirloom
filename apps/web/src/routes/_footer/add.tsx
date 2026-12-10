@@ -10,6 +10,7 @@ import { getApiClient } from '#/server/api-client';
 import { getApiErrorMessage } from '#/utils/response';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
+import { Camera, FileText, PenLine } from 'lucide-react';
 import { useState } from 'react';
 
 export const Route = createFileRoute('/_footer/add')({
@@ -55,72 +56,59 @@ function AddRecipePage() {
     }
   };
 
+  const alternatives = [
+    { label: 'Manually', icon: PenLine, open: () => setManualOpen(true) },
+    { label: 'Photo', icon: Camera, open: () => setPhotoOpen(true) },
+    { label: 'File', icon: FileText, open: () => setFileOpen(true) },
+  ];
+
   return (
     <Page title="Add Recipe">
-      <div className="space-y-6">
-        <Card>
-          <CardContent>
-            <form className="space-y-4" onSubmit={(e) => void handleSubmit(e)}>
-              <div className="space-y-1">
-                <Label htmlFor="recipe-url">Recipe URL</Label>
-                <Input
-                  id="recipe-url"
-                  type="url"
-                  value={url}
-                  placeholder="https://example.com/recipe"
-                  disabled={isLoading}
-                  onChange={(e) => {
-                    setUrl(e.target.value);
-                    setError('');
-                  }}
-                />
-                {url && !isValidUrl && (
-                  <p className="text-sm text-destructive">Please enter a valid URL</p>
-                )}
-              </div>
-              <Button type="submit" disabled={!isValidUrl || isLoading} className="w-full">
-                {isLoading ? 'Adding Recipe…' : 'Add Recipe'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        {error && (
-          <div className="rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {error}
-          </div>
-        )}
-
-        <div className="flex items-center gap-4">
-          <div className="flex-1 border-t" />
-          <span className="text-sm text-muted-foreground">or</span>
-          <div className="flex-1 border-t" />
-        </div>
-
-        <Button variant="outline" className="w-full" onClick={() => setManualOpen(true)}>
-          Add Manually
-        </Button>
-
-        <Button variant="outline" className="w-full" onClick={() => setPhotoOpen(true)}>
-          Add via Photo
-        </Button>
-
-        <Button variant="outline" className="w-full" onClick={() => setFileOpen(true)}>
-          Add via File
-        </Button>
-
-        <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
-          <CardContent>
-            <div className="text-sm text-blue-800 dark:text-blue-200">
-              <h3 className="font-medium mb-2">How to add a recipe:</h3>
-              <ol className="list-decimal list-inside space-y-1">
-                <li>Copy the URL of a recipe from any cooking website</li>
-                <li>Paste it into the URL field above</li>
-                <li>Click "Add Recipe" to fetch and save it to your collection</li>
-              </ol>
+      <Card>
+        <CardContent>
+          <form className="space-y-4" onSubmit={(e) => void handleSubmit(e)}>
+            <div className="space-y-1.5">
+              <Label htmlFor="recipe-url">Recipe URL</Label>
+              <Input
+                id="recipe-url"
+                type="url"
+                value={url}
+                placeholder="https://example.com/recipe"
+                disabled={isLoading}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  setError('');
+                }}
+              />
+              {url && !isValidUrl ? (
+                <p className="text-sm text-destructive">Please enter a valid URL</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Paste a link from any recipe website and we&apos;ll import it.
+                </p>
+              )}
             </div>
-          </CardContent>
-        </Card>
+            <Button type="submit" disabled={!isValidUrl || isLoading} className="w-full">
+              {isLoading ? 'Adding Recipe…' : 'Add Recipe'}
+            </Button>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </form>
+        </CardContent>
+      </Card>
+
+      <p className="mt-6 mb-3 text-sm text-muted-foreground">Or add it another way</p>
+      <div className="grid grid-cols-3 gap-3">
+        {alternatives.map(({ label, icon: Icon, open }) => (
+          <Button
+            key={label}
+            variant="outline"
+            className="h-auto flex-col rounded-xl py-4"
+            onClick={open}
+          >
+            <Icon className="size-5" />
+            {label}
+          </Button>
+        ))}
       </div>
 
       <AddRecipeManuallyModal open={manualOpen} onClose={() => setManualOpen(false)} />
