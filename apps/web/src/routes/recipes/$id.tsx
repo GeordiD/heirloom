@@ -111,6 +111,7 @@ function IngredientItem({ ingredient }: { ingredient: RecipeIngredient }) {
   return (
     <li
       data-testid="recipe-ingredient"
+      data-unused={ingredient.isUnused}
       className={cn(
         'py-2.5',
         ingredient.isUnused

@@ -322,7 +322,7 @@ function CreateShoppingListPage() {
       <header className="flex shrink-0 items-baseline justify-between gap-3 border-b px-4 py-4">
         <h1 className="text-2xl font-bold text-foreground">Select Ingredients</h1>
         {totalSteps > 0 && (
-          <span data-testid="create-progress" className="shrink-0 text-sm text-muted-foreground">
+          <span className="shrink-0 text-sm text-muted-foreground">
             Step {currentStep + 1} of {totalSteps}
           </span>
         )}
@@ -390,7 +390,6 @@ function CreateShoppingListPage() {
               <Input
                 value={additionalIngredientText}
                 placeholder="Additional ingredient..."
-                data-testid="create-additional-input"
                 onChange={(e) => setAdditionalIngredientText(e.target.value)}
               />
               <Button
@@ -398,7 +397,6 @@ function CreateShoppingListPage() {
                 variant="outline"
                 size="icon"
                 aria-label="Add ingredient"
-                data-testid="create-additional-add"
                 disabled={!additionalIngredientText.trim()}
               >
                 <Plus />
@@ -477,7 +475,6 @@ function CreateShoppingListPage() {
               size="lg"
               className="flex-1"
               disabled={submitting}
-              data-testid="create-back"
               onClick={() => goBack()}
             >
               Back

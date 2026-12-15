@@ -51,7 +51,6 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
           variant="secondary"
           size="icon"
           aria-label="Back to recipes"
-          data-testid="recipe-back"
           onClick={() => router.history.back()}
         >
           <ChevronLeft size={20} />
@@ -61,12 +60,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
           {isShowingDeleteConfirm ? (
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Are you sure?</span>
-              <Button
-                variant="outline"
-                size="sm"
-                data-testid="recipe-delete-cancel"
-                onClick={() => setIsShowingDeleteConfirm(false)}
-              >
+              <Button variant="outline" size="sm" onClick={() => setIsShowingDeleteConfirm(false)}>
                 No
               </Button>
               <Button

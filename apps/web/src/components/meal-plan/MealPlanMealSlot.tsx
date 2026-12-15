@@ -69,7 +69,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
   }
 
   return (
-    <div data-testid="meal-slot" className="flex items-start gap-2">
+    <div data-testid="meal-slot" data-meal-type={mealType} className="flex items-start gap-2">
       <span className="w-6 shrink-0 pt-1.5 font-medium text-foreground">{label}</span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -84,7 +84,6 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
               <Link
                 to="/recipes/$id"
                 params={{ id: String(meal.recipeId) }}
-                data-testid="meal-recipe-link"
                 className="flex-1 py-2 text-foreground hover:text-primary"
               >
                 {meal.recipeName}
