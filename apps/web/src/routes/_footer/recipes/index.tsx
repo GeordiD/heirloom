@@ -40,6 +40,7 @@ function RecipesPage() {
           type="search"
           placeholder="Search recipes..."
           aria-label="Search recipes"
+          data-testid="recipes-search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"

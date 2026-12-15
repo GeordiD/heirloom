@@ -64,6 +64,7 @@ export function EditRecipeNameModal({ recipeId, currentName, open, onClose }: Pr
           <Label htmlFor="recipe-name">Recipe name</Label>
           <Input
             id="recipe-name"
+            data-testid="recipe-name-input"
             value={name}
             disabled={isSaving}
             autoFocus
@@ -79,7 +80,11 @@ export function EditRecipeNameModal({ recipeId, currentName, open, onClose }: Pr
           <Button variant="ghost" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={isSaving} onClick={() => void handleSave()}>
+          <Button
+            disabled={isSaving}
+            data-testid="recipe-name-save"
+            onClick={() => void handleSave()}
+          >
             {isSaving ? 'Saving…' : 'Save'}
           </Button>
         </DialogFooter>

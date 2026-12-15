@@ -51,6 +51,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
           variant="secondary"
           size="icon"
           aria-label="Back to recipes"
+          data-testid="recipe-back"
           onClick={() => router.history.back()}
         >
           <ChevronLeft size={20} />
@@ -60,10 +61,21 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
           {isShowingDeleteConfirm ? (
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Are you sure?</span>
-              <Button variant="outline" size="sm" onClick={() => setIsShowingDeleteConfirm(false)}>
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid="recipe-delete-cancel"
+                onClick={() => setIsShowingDeleteConfirm(false)}
+              >
                 No
               </Button>
-              <Button variant="destructive" size="sm" disabled={isDeleting} onClick={handleDelete}>
+              <Button
+                variant="destructive"
+                size="sm"
+                disabled={isDeleting}
+                data-testid="recipe-delete-confirm"
+                onClick={handleDelete}
+              >
                 {isDeleting ? 'Deleting…' : 'Yes'}
               </Button>
             </div>
@@ -82,20 +94,32 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="secondary" size="icon" aria-label="More options">
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    aria-label="More options"
+                    data-testid="recipe-menu"
+                  >
                     <MoreVertical size={16} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" sideOffset={8}>
-                  <DropdownMenuItem onSelect={() => setIsEditNameOpen(true)}>
+                  <DropdownMenuItem
+                    data-testid="recipe-rename"
+                    onSelect={() => setIsEditNameOpen(true)}
+                  >
                     Edit Recipe Name
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setIsEditIngredientsOpen(true)}>
+                  <DropdownMenuItem
+                    data-testid="recipe-edit-ingredients"
+                    onSelect={() => setIsEditIngredientsOpen(true)}
+                  >
                     Edit Recipe
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="text-destructive focus:text-destructive"
+                    data-testid="recipe-delete"
                     onSelect={() => setIsShowingDeleteConfirm(true)}
                   >
                     Delete Recipe

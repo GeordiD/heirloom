@@ -106,9 +106,14 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
 
         <div className="max-h-96 space-y-3.5 overflow-y-auto">
           {ingredients.map((ingredient) => (
-            <div key={ingredient.id} className="flex items-center gap-2">
+            <div
+              key={ingredient.id}
+              data-testid="edit-ingredient"
+              className="flex items-center gap-2"
+            >
               <Input
                 value={ingredient.name}
+                data-testid="edit-ingredient-name"
                 disabled={isSaving}
                 className={['flex-1', ingredient.isDeleted ? 'line-through' : undefined].join(' ')}
                 onChange={(e) =>
@@ -126,6 +131,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
                   disabled={isSaving}
                   onClick={() => void handleDeleteOrRestore(ingredient.id, false)}
                   aria-label="Restore ingredient"
+                  data-testid="edit-ingredient-restore"
                 >
                   <RefreshCw size={16} />
                 </Button>
@@ -136,6 +142,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
                   disabled={isSaving}
                   onClick={() => void handleDeleteOrRestore(ingredient.id, true)}
                   aria-label="Remove ingredient"
+                  data-testid="edit-ingredient-remove"
                 >
                   <Trash2 size={16} />
                 </Button>
@@ -150,7 +157,11 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
           <Button variant="ghost" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={isSaving} onClick={() => void handleSave()}>
+          <Button
+            disabled={isSaving}
+            data-testid="edit-ingredients-save"
+            onClick={() => void handleSave()}
+          >
             {isSaving ? 'Saving…' : 'Save'}
           </Button>
         </DialogFooter>
