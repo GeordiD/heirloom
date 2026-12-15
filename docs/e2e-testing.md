@@ -52,6 +52,7 @@ When you add a prompt function, add a fake next to it and select it with `env.LL
 
 - Put a `data-testid` on anything a test clicks, types into or reads. Use role selectors only for generic containers such as `dialog` and `menu`.
 - Name test IDs in kebab-case for what the element is, not its element type: `recipe-rename`, `meal-slot-remove`.
-- Give repeated rows an ID on the row (`shopping-item`) and filter by text within it: `page.getByTestId('shopping-item').filter({ hasText: 'Dish soap' })`. Rows that only contain inputs have no text to filter on, so address them by position.
+- Give repeated rows an ID on the row (`shopping-item`) and filter by text within it: `page.getByTestId('shopping-item').filter({ hasText: 'Dish soap' })`. Rows that only contain inputs have no text to filter on, so filter on the input's value: `filter({ has: page.locator('input[value="2 eggs"]') })`.
 - One spec file per flow area. Share code with plain helper functions; there are no page objects.
+- Navigate with `goto(page, path)` from `./test`. It waits for `data-hydrated` on `<html>`, which the root route sets once React has hydrated. A click or `fill` before that is lost.
 - Wait with web-first assertions (`await expect(...)`). Don't use sleeps or retries.

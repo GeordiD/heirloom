@@ -1,7 +1,7 @@
-import { expect, test } from './test';
+import { expect, goto, test } from './test';
 
 test('footer tabs reach each screen', async ({ page }) => {
-  await page.goto('/');
+  await goto(page, '/');
   await expect(page.getByTestId('page-title')).toHaveText('Meal Plan');
 
   await page.getByTestId('footer-tab-recipes').click();

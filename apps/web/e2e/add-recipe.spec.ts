@@ -1,11 +1,11 @@
 import { fileURLToPath } from 'node:url';
-import { expect, test } from './test';
+import { expect, goto, test } from './test';
 import { RECIPE_PAGE_URL } from './constants';
 
 const asset = (name: string) => fileURLToPath(new URL(`./assets/${name}`, import.meta.url));
 
 test('adds a recipe from a URL', async ({ page }) => {
-  await page.goto('/add');
+  await goto(page, '/add');
   await page.getByTestId('add-url-input').fill(RECIPE_PAGE_URL);
   await page.getByTestId('add-url-submit').click();
 
@@ -15,13 +15,13 @@ test('adds a recipe from a URL', async ({ page }) => {
 });
 
 test('adds a recipe manually', async ({ page }) => {
-  await page.goto('/add');
+  await goto(page, '/add');
   await page.getByTestId('add-manual').click();
 
   await page.getByTestId('manual-name').fill('Garlic Toast');
-  await page.getByTestId('manual-ingredient').nth(0).fill('2 slices bread');
+  await page.getByTestId('manual-ingredient').first().fill('2 slices bread');
   await page.getByTestId('manual-add-ingredient').click();
-  await page.getByTestId('manual-ingredient').nth(1).fill('1 clove garlic');
+  await page.getByTestId('manual-ingredient').last().fill('1 clove garlic');
   await page.getByTestId('manual-add-step').click();
   await page.getByTestId('manual-instruction').fill('Toast the bread.');
   await page.getByTestId('manual-save').click();
@@ -35,7 +35,7 @@ test('adds a recipe manually', async ({ page }) => {
 });
 
 test('adds a recipe from a photo', async ({ page }) => {
-  await page.goto('/add');
+  await goto(page, '/add');
   await page.getByTestId('add-photo').click();
 
   await page.getByTestId('photo-input').setInputFiles(asset('recipe-photo.png'));
@@ -46,7 +46,7 @@ test('adds a recipe from a photo', async ({ page }) => {
 });
 
 test('adds a recipe from a file', async ({ page }) => {
-  await page.goto('/add');
+  await goto(page, '/add');
   await page.getByTestId('add-file').click();
 
   await page.getByTestId('file-input').setInputFiles(asset('recipe.txt'));

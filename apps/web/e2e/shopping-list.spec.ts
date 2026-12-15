@@ -1,16 +1,23 @@
 import { fixtures } from '@heirloom/api/testing';
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from './test';
+import { expect, goto, test } from './test';
 
 const [paperTowels, coffeeBeans, dishSoap] = fixtures.shoppingList;
 const [carbonara] = fixtures.recipes;
+
+// Recipe step rows only hold inputs, so they are found by the value of the input.
+function createRow(page: Page, ingredient: string): Locator {
+  return page
+    .getByTestId('create-ingredient')
+    .filter({ has: page.locator(`input[value="${ingredient}"]`) });
+}
 
 function item(page: Page, text: string): Locator {
   return page.getByTestId('shopping-item').filter({ hasText: text });
 }
 
 test('shows the shopping list', async ({ page }) => {
-  await page.goto('/list');
+  await goto(page, '/list');
 
   await expect(page.getByTestId('shopping-item')).toHaveCount(fixtures.shoppingList.length);
   await expect(
@@ -19,15 +26,15 @@ test('shows the shopping list', async ({ page }) => {
 });
 
 test('creates a list from the meal plan', async ({ page }) => {
-  await page.goto('/');
+  await goto(page, '/');
   await page.getByTestId('meal-plan-create-list').click();
 
-  // Recipe step. The rows only hold inputs, so they are addressed by position.
+  // Recipe step.
   await expect(page.getByTestId('create-step-title')).toHaveText(
     fixtures.mealPlan.recipeSlot.recipeName,
   );
-  await page.getByTestId('create-ingredient-toggle').nth(0).check();
-  await page.getByTestId('create-ingredient-toggle').nth(1).check();
+  await createRow(page, carbonara.ingredients[0]).getByTestId('create-ingredient-toggle').check();
+  await createRow(page, carbonara.ingredients[1]).getByTestId('create-ingredient-toggle').check();
   await page.getByTestId('create-next').click();
 
   // Custom meal step.
@@ -58,7 +65,7 @@ test('creates a list from the meal plan', async ({ page }) => {
 });
 
 test('adds an item', async ({ page }) => {
-  await page.goto('/list');
+  await goto(page, '/list');
 
   await page.getByTestId('shopping-add').click();
   await page.getByTestId('shopping-add-input').fill('Olive oil');
@@ -69,7 +76,7 @@ test('adds an item', async ({ page }) => {
 });
 
 test('checks off an item', async ({ page }) => {
-  await page.goto('/list');
+  await goto(page, '/list');
   const toggle = item(page, dishSoap.ingredientText).getByTestId('shopping-item-toggle');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 
@@ -79,7 +86,7 @@ test('checks off an item', async ({ page }) => {
 });
 
 test('deletes an item in edit mode', async ({ page }) => {
-  await page.goto('/list');
+  await goto(page, '/list');
 
   await page.getByTestId('shopping-menu').click();
   await page.getByTestId('shopping-edit').click();

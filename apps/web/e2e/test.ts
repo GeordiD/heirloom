@@ -1,5 +1,5 @@
 import { resetDatabase } from '@heirloom/api/testing';
-import { test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
 function getDatabaseUrl() {
   const url = process.env.DATABASE_URL;
@@ -19,4 +19,10 @@ export const test = base.extend<{ database: void }>({
   ],
 });
 
-export { expect } from '@playwright/test';
+export { expect };
+
+/** Navigates and waits for hydration, so clicks and typing aren't lost before React attaches. */
+export async function goto(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+}
