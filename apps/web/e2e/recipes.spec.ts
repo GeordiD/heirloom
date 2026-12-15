@@ -53,10 +53,11 @@ test('edits the ingredients of a recipe', async ({ page }) => {
   await expect(pancetta.getByTestId('edit-ingredient-restore')).toBeVisible();
   await page.getByTestId('edit-ingredients-save').click();
 
-  const ingredients = page.getByTestId('recipe-ingredient');
-  await expect(ingredients.nth(0)).toHaveText('300 g spaghetti');
-  await expect(ingredients.nth(1)).toHaveClass(/line-through/);
-  await expect(ingredients.nth(2)).toHaveText(carbonara.ingredients[2]);
+  const ingredient = (text: string) =>
+    page.getByTestId('recipe-ingredient').filter({ hasText: text });
+  await expect(ingredient('300 g spaghetti')).toBeVisible();
+  await expect(ingredient(carbonara.ingredients[1])).toHaveAttribute('data-unused', 'true');
+  await expect(ingredient(carbonara.ingredients[2])).toHaveAttribute('data-unused', 'false');
 });
 
 test('deletes a recipe', async ({ page }) => {

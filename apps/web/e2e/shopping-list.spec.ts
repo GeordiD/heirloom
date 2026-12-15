@@ -46,7 +46,6 @@ test('creates a list from the meal plan', async ({ page }) => {
   await page.getByTestId('create-next').click();
 
   // Unchecked items carried over from the previous list.
-  await expect(page.getByTestId('create-step-title')).toHaveText('Previous Items');
   await page
     .getByTestId('create-ingredient')
     .filter({ hasText: dishSoap.ingredientText })

@@ -5,12 +5,8 @@ import { expect, goto, test } from './test';
 const { recipeSlot, customSlot } = fixtures.mealPlan;
 
 function slot(page: Page, dayOfWeek: string, mealType: 'lunch' | 'dinner'): Locator {
-  const label = mealType === 'lunch' ? 'L' : 'D';
-  return page
-    .getByTestId('meal-plan-day')
-    .filter({ hasText: dayOfWeek })
-    .getByTestId('meal-slot')
-    .filter({ has: page.getByText(label, { exact: true }) });
+  const day = page.locator(`[data-testid="meal-plan-day"][data-day-of-week="${dayOfWeek}"]`);
+  return day.locator(`[data-testid="meal-slot"][data-meal-type="${mealType}"]`);
 }
 
 test('shows the planned meals', async ({ page }) => {

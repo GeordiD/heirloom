@@ -12,22 +12,32 @@ async function startRecipePageServer() {
     response.setHeader('content-type', 'text/html');
     response.end(await readFile(recipePagePath));
   });
-  await new Promise<void>((resolve) => server.listen(RECIPE_PAGE_PORT, '127.0.0.1', resolve));
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(RECIPE_PAGE_PORT, '127.0.0.1', resolve);
+  });
   return () =>
     new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve())));
 }
 
 export default async function globalSetup() {
   const container = await new PostgreSqlContainer('postgres:16-alpine').start();
-  process.env.DATABASE_URL = container.getConnectionUri();
-  await runMigrations(process.env.DATABASE_URL);
-  // The web server renders data on its first request, which Playwright makes to see it is up.
-  await resetDatabase(process.env.DATABASE_URL);
+  const stopContainer = () => container.stop();
 
-  const stopRecipePageServer = await startRecipePageServer();
+  let stopRecipePageServer: () => Promise<void>;
+  try {
+    process.env.DATABASE_URL = container.getConnectionUri();
+    await runMigrations(process.env.DATABASE_URL);
+    // The web server renders data on its first request, which Playwright makes to see it is up.
+    await resetDatabase(process.env.DATABASE_URL);
+    stopRecipePageServer = await startRecipePageServer();
+  } catch (error) {
+    await stopContainer();
+    throw error;
+  }
 
   return async () => {
     await stopRecipePageServer();
-    await container.stop();
+    await stopContainer();
   };
 }
