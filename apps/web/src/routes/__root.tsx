@@ -49,6 +49,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     void getSerwist().then((sw) => sw?.register());
   }, []);
 
+  // Lets e2e tests wait until React has hydrated before they interact.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true';
+  }, []);
+
   return (
     <html
       lang="en"
