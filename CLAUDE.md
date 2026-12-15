@@ -5,6 +5,11 @@ Port of the anise Nuxt app to React/TanStack Start.
 ## Documentation
 
 - [Color System](./docs/color-system.md) — Semantic color utilities and dark mode guidelines
+- [E2E Testing](./docs/e2e-testing.md) — Running the Playwright suite, conventions, fixtures and the fake LLM
+
+## E2E tests
+
+New user-facing flows ship with an e2e test, and their acceptance criteria include `vp run test:e2e` passing.
 
 ## Workspace packages
 
