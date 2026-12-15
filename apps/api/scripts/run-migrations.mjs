@@ -1,4 +1,4 @@
-import { runMigrations } from '../src/testing/migrations.ts';
+import { runMigrations } from '../src/db/migrate.ts';
 
 const connectionString = process.env.DATABASE_URL;
 

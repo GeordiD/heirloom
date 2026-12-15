@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 
 // Keep this file free of `#src` imports and non-erasable syntax: scripts/run-migrations.mjs
 // loads it with plain Node.
-const migrationsFolder = fileURLToPath(new URL('../db/migrations', import.meta.url));
+const migrationsFolder = fileURLToPath(new URL('./migrations', import.meta.url));
 
 export async function runMigrations(databaseUrl: string): Promise<void> {
   const pool = new Pool({ connectionString: databaseUrl });
