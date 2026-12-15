@@ -2,6 +2,8 @@ import type { RecipeData } from '#src/schemas/recipeSchema';
 import { recipeSchema } from '#src/schemas/recipeSchema';
 import { llmService } from '#src/services/llmService';
 import { createError } from '#src/utils/createError';
+import { env } from '#src/env';
+import { extractRecipeFake } from './extractRecipe.fake';
 
 export const RECIPE_EXTRACTION_GUIDELINES = `Guidelines:
 - Extract ingredients as individual items, preserving quantities and descriptions
@@ -11,7 +13,7 @@ export const RECIPE_EXTRACTION_GUIDELINES = `Guidelines:
 - If information is not available, omit that field
 - For the notes, you should paraphrase any additional information provided in the recipe concisely (< 200 char per note)`;
 
-export async function extractRecipe(content: string): Promise<{ recipe: RecipeData }> {
+async function extractRecipeWithLlm(content: string): Promise<{ recipe: RecipeData }> {
   const prompt = `Extract recipe information from the provided content.
 
 ${RECIPE_EXTRACTION_GUIDELINES}
@@ -38,3 +40,5 @@ ${content}
     });
   }
 }
+
+export const extractRecipe = env.LLM_MODE === 'fake' ? extractRecipeFake : extractRecipeWithLlm;

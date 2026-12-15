@@ -2,6 +2,8 @@ import type { ParsedIngredient } from '#src/schemas/ingredientSchema';
 import { parsedIngredientSchema } from '#src/schemas/ingredientSchema';
 import { llmService } from '#src/services/llmService';
 import { createError } from '#src/utils/createError';
+import { env } from '#src/env';
+import { parseIngredientFake } from './parseIngredient.fake';
 
 const PARSING_SYSTEM_PROMPT = `You are an expert at parsing recipe ingredient text into structured components.
 
@@ -38,7 +40,7 @@ Examples:
 - "Salt and pepper to taste" → {quantity: null, unit: null, name: "salt and pepper", note: "to taste"}
 - "1 lb ground beef (optional)" → {quantity: "1", unit: "lb", name: "ground beef", note: "optional"}`;
 
-export async function parseIngredient(
+async function parseIngredientWithLlm(
   rawIngredient: string,
 ): Promise<{ parsed: ParsedIngredient }> {
   try {
@@ -74,3 +76,6 @@ export async function parseIngredient(
     });
   }
 }
+
+export const parseIngredient =
+  env.LLM_MODE === 'fake' ? parseIngredientFake : parseIngredientWithLlm;

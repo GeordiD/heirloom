@@ -2,6 +2,8 @@ import type { IngredientMatch } from '#src/schemas/ingredientSchema';
 import { ingredientMatchSchema } from '#src/schemas/ingredientSchema';
 import { llmService } from '#src/services/llmService';
 import { createError } from '#src/utils/createError';
+import { env } from '#src/env';
+import { matchIngredientFake } from './matchIngredient.fake';
 
 const MATCHING_SYSTEM_PROMPT = `You are an expert at matching and standardizing recipe ingredient names.
 
@@ -37,7 +39,7 @@ interface CandidateIngredient {
   name: string;
 }
 
-export async function matchIngredient({
+async function matchIngredientWithLlm({
   parsedName,
   candidates,
 }: {
@@ -82,3 +84,6 @@ export async function matchIngredient({
     });
   }
 }
+
+export const matchIngredient =
+  env.LLM_MODE === 'fake' ? matchIngredientFake : matchIngredientWithLlm;
