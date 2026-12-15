@@ -103,6 +103,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
             <Label htmlFor="manual-recipe-name">Recipe Name</Label>
             <Input
               id="manual-recipe-name"
+              data-testid="manual-name"
               value={name}
               placeholder="e.g. Spaghetti Carbonara"
               disabled={isSaving}
@@ -117,6 +118,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
               <div key={item.id} className="flex items-center gap-2">
                 <Input
                   value={item.text}
+                  data-testid="manual-ingredient"
                   placeholder="e.g. 2 cups flour"
                   disabled={isSaving}
                   className="flex-1"
@@ -138,7 +140,13 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                 </Button>
               </div>
             ))}
-            <Button variant="outline" size="sm" disabled={isSaving} onClick={addIngredient}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isSaving}
+              data-testid="manual-add-ingredient"
+              onClick={addIngredient}
+            >
               <Plus className="size-4" />
               Add Ingredient
             </Button>
@@ -154,6 +162,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                 </span>
                 <textarea
                   value={item.text}
+                  data-testid="manual-instruction"
                   placeholder="Describe this step..."
                   disabled={isSaving}
                   rows={2}
@@ -179,7 +188,13 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                 </Button>
               </div>
             ))}
-            <Button variant="outline" size="sm" disabled={isSaving} onClick={addInstruction}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isSaving}
+              data-testid="manual-add-step"
+              onClick={addInstruction}
+            >
               <Plus className="size-4" />
               Add Step
             </Button>
@@ -192,7 +207,11 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
           <Button variant="ghost" disabled={isSaving} onClick={handleClose}>
             Cancel
           </Button>
-          <Button disabled={!isFormValid || isSaving} onClick={() => void handleSave()}>
+          <Button
+            disabled={!isFormValid || isSaving}
+            data-testid="manual-save"
+            onClick={() => void handleSave()}
+          >
             {isSaving ? 'Saving…' : 'Save Recipe'}
           </Button>
         </DialogFooter>

@@ -1,7 +1,4 @@
-import { Pool } from 'pg';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { fileURLToPath } from 'node:url';
+import { runMigrations } from '../src/db/migrate.ts';
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -10,13 +7,5 @@ if (!connectionString) {
   process.exit(1);
 }
 
-const pool = new Pool({ connectionString });
-const db = drizzle(pool);
-
-try {
-  const migrationsFolder = fileURLToPath(new URL('../src/db/migrations', import.meta.url));
-  await migrate(db, { migrationsFolder });
-  console.log('Migrations applied successfully');
-} finally {
-  await pool.end();
-}
+await runMigrations(connectionString);
+console.log('Migrations applied successfully');

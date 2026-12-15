@@ -47,7 +47,7 @@ Remove `cn` (`clsx` + `tailwind-merge`). Use `clsx` directly and drop `tailwind-
 
 ## Process
 
-- A Playwright acceptance suite lands on `main` first, written against the current shadcn app.
+- A Playwright acceptance suite (#1, a general e2e suite labeled `e2e`, not Mantine-specific) lands on `main` first, written against the current shadcn app.
 - `mantine` is then cut from `main` as the integration branch. Each remaining ticket is one PR into `mantine` (`Closes #n`).
 - A final `mantine` -> `main` PR lands everything at once, with a full-app QA checklist on desktop and the installed PWA, light and dark.
 - Every ticket's acceptance criteria include: `vp check` and `vp build` pass, the Playwright suite passes, and the touched screens are checked by hand in light and dark.
@@ -57,7 +57,7 @@ Remove `cn` (`clsx` + `tailwind-merge`). Use `clsx` directly and drop `tailwind-
 
 | Issue | Ticket                                                                                  | Blocked by |
 | ----- | --------------------------------------------------------------------------------------- | ---------- |
-| #1    | Playwright acceptance tests (stub, scoped in its own session)                           | None       |
+| #1    | Playwright acceptance tests (general e2e suite, labeled `e2e`)                          | None       |
 | #2    | Foundation: install, provider, theme, CSS layers                                        | #1         |
 | #3    | Color scheme manager                                                                    | #2         |
 | #4    | Components: Button/ActionIcon, form controls, Card, Badge, Menu                         | #2         |

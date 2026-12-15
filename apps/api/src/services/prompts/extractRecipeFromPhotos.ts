@@ -5,8 +5,10 @@ import { recipeSchema } from '#src/schemas/recipeSchema';
 import { llmService } from '#src/services/llmService';
 import { createError } from '#src/utils/createError';
 import { RECIPE_EXTRACTION_GUIDELINES } from './extractRecipe';
+import { env } from '#src/env';
+import { extractRecipeFromPhotosFake } from './extractRecipeFromPhotos.fake';
 
-export async function extractRecipeFromPhotos(
+async function extractRecipeFromPhotosWithLlm(
   compressedDir: string,
 ): Promise<{ recipe: RecipeData }> {
   const files = (await readdir(compressedDir)).sort();
@@ -49,3 +51,6 @@ export async function extractRecipeFromPhotos(
     });
   }
 }
+
+export const extractRecipeFromPhotos =
+  env.LLM_MODE === 'fake' ? extractRecipeFromPhotosFake : extractRecipeFromPhotosWithLlm;

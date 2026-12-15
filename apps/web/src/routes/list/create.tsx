@@ -354,6 +354,7 @@ function CreateShoppingListPage() {
               >
                 <Input
                   value={ingredient.text}
+                  data-testid="create-ingredient-text"
                   onChange={(e) => updateIngredientText(ingredient.id, e.target.value)}
                 />
               </IngredientRow>
@@ -421,6 +422,7 @@ function CreateShoppingListPage() {
                   <Input
                     value={ingredient.text}
                     placeholder="Enter ingredient..."
+                    data-testid="create-ingredient-text"
                     onChange={(e) => updateCustomIngredientText(ingredient.id, e.target.value)}
                   />
                   <Button
@@ -435,7 +437,12 @@ function CreateShoppingListPage() {
               ))
             )}
 
-            <Button variant="outline" className="self-start" onClick={addCustomIngredient}>
+            <Button
+              variant="outline"
+              className="self-start"
+              data-testid="create-custom-add"
+              onClick={addCustomIngredient}
+            >
               <Plus />
               Add Ingredient
             </Button>
@@ -451,7 +458,9 @@ function CreateShoppingListPage() {
                 selected={item.selected}
                 onToggle={() => toggleManualItem(item.id)}
               >
-                <span className="text-foreground">{item.text}</span>
+                <span data-testid="create-ingredient-text" className="text-foreground">
+                  {item.text}
+                </span>
               </IngredientRow>
             ))}
           </Step>
@@ -475,6 +484,7 @@ function CreateShoppingListPage() {
             size="lg"
             className={isFirstStep ? 'w-full' : 'flex-1'}
             disabled={submitting || isPending || totalSteps === 0}
+            data-testid="create-next"
             onClick={() => void goNext()}
           >
             {submitting ? 'Saving...' : isLastStep ? 'Finish' : 'Next'}
@@ -491,7 +501,9 @@ function Step({ title, description, children }: StepProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="space-y-1">
-        <h2 className="text-xl font-bold text-foreground">{title}</h2>
+        <h2 data-testid="create-step-title" className="text-xl font-bold text-foreground">
+          {title}
+        </h2>
         <p className="text-muted-foreground">{description}</p>
       </div>
       <div className="flex flex-col gap-3">{children}</div>
@@ -503,9 +515,10 @@ type IngredientRowProps = { selected: boolean; onToggle: () => void; children: R
 
 function IngredientRow({ selected, onToggle, children }: IngredientRowProps) {
   return (
-    <label className="flex items-center gap-3">
+    <label data-testid="create-ingredient" className="flex items-center gap-3">
       <input
         type="checkbox"
+        data-testid="create-ingredient-toggle"
         checked={selected}
         onChange={onToggle}
         className="size-5 shrink-0 cursor-pointer accent-primary"

@@ -27,7 +27,9 @@ function RecipePage() {
       <RecipeTopNav recipe={recipe} />
 
       <header className="mb-6 flex flex-col items-start gap-3">
-        <h1 className="text-3xl font-bold text-foreground lg:text-4xl">{recipe.name}</h1>
+        <h1 data-testid="recipe-name" className="text-3xl font-bold text-foreground lg:text-4xl">
+          {recipe.name}
+        </h1>
         {recipe.cuisine && <Badge variant="secondary">{recipe.cuisine}</Badge>}
       </header>
 
@@ -108,6 +110,8 @@ function RecipeIngredients({ recipe }: RecipeSectionProps) {
 function IngredientItem({ ingredient }: { ingredient: RecipeIngredient }) {
   return (
     <li
+      data-testid="recipe-ingredient"
+      data-unused={ingredient.isUnused}
       className={cn(
         'py-2.5',
         ingredient.isUnused

@@ -3,12 +3,12 @@ import { Link, useLocation, type LinkProps } from '@tanstack/react-router';
 import { BookOpen, CalendarDays, Plus, ShoppingCart, type LucideIcon } from 'lucide-react';
 import React from 'react';
 
-type TabProps = { icon: LucideIcon; to: LinkProps['to']; label: string };
+type TabProps = { icon: LucideIcon; to: LinkProps['to']; label: string; testId: string };
 
 const tabs: TabProps[] = [
-  { icon: CalendarDays, to: '/', label: 'Meal Plan' },
-  { icon: BookOpen, to: '/recipes', label: 'Recipe List' },
-  { icon: ShoppingCart, to: '/list', label: 'Shopping List' },
+  { icon: CalendarDays, to: '/', label: 'Meal Plan', testId: 'footer-tab-meal-plan' },
+  { icon: BookOpen, to: '/recipes', label: 'Recipe List', testId: 'footer-tab-recipes' },
+  { icon: ShoppingCart, to: '/list', label: 'Shopping List', testId: 'footer-tab-shopping-list' },
 ];
 
 export function Footer() {
@@ -36,6 +36,7 @@ export function Footer() {
           icon={Plus}
           to="/add"
           label="Add Recipe"
+          testId="footer-tab-add-recipe"
           className="data-[status=active]:bg-secondary"
         />
       </FloatingContainer>
@@ -62,11 +63,12 @@ function FloatingContainer({
   );
 }
 
-function Tab({ icon: Icon, to, label, className }: TabProps & { className?: string }) {
+function Tab({ icon: Icon, to, label, testId, className }: TabProps & { className?: string }) {
   return (
     <Link
       to={to}
       aria-label={label}
+      data-testid={testId}
       activeOptions={{ exact: true }}
       className={cn(
         'relative flex h-full grow items-center justify-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary',

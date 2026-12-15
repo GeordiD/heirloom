@@ -49,10 +49,15 @@ function MealPlanPage() {
       ) : null}
 
       <div className="mt-6 flex gap-3">
-        <Button variant="outline" size="lg" onClick={() => void handleClearAll()}>
+        <Button
+          variant="outline"
+          size="lg"
+          data-testid="meal-plan-clear"
+          onClick={() => void handleClearAll()}
+        >
           Clear All
         </Button>
-        <Button asChild size="lg" className="flex-1">
+        <Button asChild size="lg" className="flex-1" data-testid="meal-plan-create-list">
           <Link to="/list/create">Create Shopping List</Link>
         </Button>
       </div>

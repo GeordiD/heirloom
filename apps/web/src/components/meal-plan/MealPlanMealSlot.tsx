@@ -69,7 +69,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
   }
 
   return (
-    <div className="flex items-start gap-2">
+    <div data-testid="meal-slot" data-meal-type={mealType} className="flex items-start gap-2">
       <span className="w-6 shrink-0 pt-1.5 font-medium text-foreground">{label}</span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -77,6 +77,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
         {meals.map((meal) => (
           <div
             key={meal.id}
+            data-testid="meal"
             className="flex min-h-9 items-center gap-1 rounded-md bg-muted pl-3 text-sm"
           >
             {meal.recipeId ? (
@@ -91,6 +92,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
               <Input
                 value={editingText}
                 aria-label="Meal name"
+                data-testid="meal-edit-input"
                 className="h-7 flex-1 bg-background"
                 autoFocus
                 onChange={(e) => setEditingText(e.target.value)}
@@ -103,6 +105,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
             ) : (
               <button
                 type="button"
+                data-testid="meal-edit"
                 className="flex flex-1 items-center gap-2 py-2 text-left text-foreground hover:text-primary"
                 onClick={() => startEditing(meal)}
               >
@@ -116,6 +119,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Save meal"
+                data-testid="meal-save"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => void saveEditing(meal.id)}
               >
@@ -126,6 +130,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Remove meal"
+                data-testid="meal-slot-remove"
                 onClick={() => void handleRemoveMeal(meal.id)}
               >
                 <X />
@@ -139,6 +144,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
         variant="ghost"
         size="icon"
         aria-label={`Add ${mealType}`}
+        data-testid="meal-slot-add"
         onClick={() => setModalOpen(true)}
       >
         <Plus />

@@ -6,6 +6,7 @@
     "db": "docker compose up --wait postgres",
     "dev": "vp run --filter @heirloom/api --filter @heirloom/web --parallel --log labeled dev",
     "dev:network": "vp run --filter @heirloom/api --filter @heirloom/web --parallel --log labeled dev:network",
+    "test:e2e": "vp run @heirloom/web#test:e2e",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {

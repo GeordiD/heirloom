@@ -57,9 +57,9 @@ function AddRecipePage() {
   };
 
   const alternatives = [
-    { label: 'Manually', icon: PenLine, open: () => setManualOpen(true) },
-    { label: 'Photo', icon: Camera, open: () => setPhotoOpen(true) },
-    { label: 'File', icon: FileText, open: () => setFileOpen(true) },
+    { label: 'Manually', testId: 'add-manual', icon: PenLine, open: () => setManualOpen(true) },
+    { label: 'Photo', testId: 'add-photo', icon: Camera, open: () => setPhotoOpen(true) },
+    { label: 'File', testId: 'add-file', icon: FileText, open: () => setFileOpen(true) },
   ];
 
   return (
@@ -71,6 +71,7 @@ function AddRecipePage() {
               <Label htmlFor="recipe-url">Recipe URL</Label>
               <Input
                 id="recipe-url"
+                data-testid="add-url-input"
                 type="url"
                 value={url}
                 placeholder="https://example.com/recipe"
@@ -88,7 +89,12 @@ function AddRecipePage() {
                 </p>
               )}
             </div>
-            <Button type="submit" disabled={!isValidUrl || isLoading} className="w-full">
+            <Button
+              type="submit"
+              disabled={!isValidUrl || isLoading}
+              className="w-full"
+              data-testid="add-url-submit"
+            >
               {isLoading ? 'Adding Recipe…' : 'Add Recipe'}
             </Button>
             {error && <p className="text-sm text-destructive">{error}</p>}
@@ -98,11 +104,12 @@ function AddRecipePage() {
 
       <p className="mt-6 mb-3 text-sm text-muted-foreground">Or add it another way</p>
       <div className="grid grid-cols-3 gap-3">
-        {alternatives.map(({ label, icon: Icon, open }) => (
+        {alternatives.map(({ label, testId, icon: Icon, open }) => (
           <Button
             key={label}
             variant="outline"
             className="h-auto flex-col rounded-xl py-4"
+            data-testid={testId}
             onClick={open}
           >
             <Icon className="size-5" />

@@ -13,6 +13,7 @@ const recipeQueries = vi.hoisted(() => ({ findMany: vi.fn(), findFirst: vi.fn() 
 vi.mock('#src/db/index', () => ({
   getDb: async () => ({ query: { recipes: recipeQueries } }),
 }));
+vi.mock('#src/env', () => ({ env: { LLM_MODE: 'real' } }));
 vi.mock('#src/services/llmService', () => ({ llmService: { generateObject: vi.fn() } }));
 vi.mock('#src/services/recipeService', { spy: true });
 vi.mock('#src/services/mealPlanService');

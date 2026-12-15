@@ -54,6 +54,7 @@ export function AddShoppingListItemModal({ open, onClose, onAdd }: Props) {
           <Label htmlFor="item-text">Item</Label>
           <Input
             id="item-text"
+            data-testid="shopping-add-input"
             value={ingredientText}
             disabled={isSaving}
             autoFocus
@@ -70,7 +71,11 @@ export function AddShoppingListItemModal({ open, onClose, onAdd }: Props) {
           <Button variant="ghost" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={isSaving || !ingredientText.trim()} onClick={() => void handleAdd()}>
+          <Button
+            disabled={isSaving || !ingredientText.trim()}
+            data-testid="shopping-add-save"
+            onClick={() => void handleAdd()}
+          >
             {isSaving ? 'Adding…' : 'Add'}
           </Button>
         </DialogFooter>
