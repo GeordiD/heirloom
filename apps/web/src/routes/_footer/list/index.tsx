@@ -104,6 +104,7 @@ function ShoppingListPage() {
               variant="secondary"
               size="icon"
               aria-label="Done editing"
+              data-testid="shopping-done"
               onClick={() => setIsEditMode(false)}
             >
               <Check size={20} />
@@ -114,18 +115,27 @@ function ShoppingListPage() {
                 variant="secondary"
                 size="icon"
                 aria-label="Add item"
+                data-testid="shopping-add"
                 onClick={() => setIsAddOpen(true)}
               >
                 <Plus size={20} />
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="secondary" size="icon" aria-label="More options">
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    aria-label="More options"
+                    data-testid="shopping-menu"
+                  >
                     <MoreVertical size={20} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" sideOffset={8}>
-                  <DropdownMenuItem onSelect={() => setIsEditMode(true)}>
+                  <DropdownMenuItem
+                    data-testid="shopping-edit"
+                    onSelect={() => setIsEditMode(true)}
+                  >
                     Edit list
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -154,6 +164,7 @@ function ShoppingListPage() {
             {items.map((item) => (
               <li
                 key={item.id}
+                data-testid="shopping-item"
                 className={cn(
                   'flex items-center gap-2 transition-opacity',
                   item.checked && 'opacity-50',
@@ -162,6 +173,7 @@ function ShoppingListPage() {
                 <button
                   type="button"
                   aria-pressed={item.checked}
+                  data-testid="shopping-item-toggle"
                   className="flex min-w-0 flex-1 items-start gap-3 py-2.5 text-left"
                   onClick={() => toggleMutation.mutate({ id: item.id, checked: !item.checked })}
                 >
@@ -192,6 +204,7 @@ function ShoppingListPage() {
                     variant="ghost"
                     size="icon-sm"
                     aria-label="Delete item"
+                    data-testid="shopping-item-delete"
                     className="text-destructive hover:text-destructive"
                     onClick={() => deleteMutation.mutate(item.id)}
                   >

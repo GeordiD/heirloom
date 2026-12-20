@@ -46,7 +46,14 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    void getSerwist().then((sw) => sw?.register());
+    getSerwist()
+      .then((sw) => sw?.register())
+      .catch((error: unknown) => console.error('Service worker registration failed', error));
+  }, []);
+
+  // Lets e2e tests wait until React has hydrated before they interact.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true';
   }, []);
 
   return (

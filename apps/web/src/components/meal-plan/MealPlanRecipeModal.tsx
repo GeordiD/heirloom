@@ -97,6 +97,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
         <div className="space-y-4">
           <Input
             placeholder="Search recipes..."
+            data-testid="meal-picker-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -105,6 +106,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
             variant="outline"
             className="w-full"
             disabled={isSaving}
+            data-testid="meal-picker-add-custom"
             onClick={() => void handleAddWithoutRecipe()}
           >
             <Plus size={16} />
@@ -118,6 +120,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
               filtered.map((recipe) => (
                 <label
                   key={recipe.id}
+                  data-testid="meal-picker-recipe"
                   className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-accent has-checked:bg-muted"
                 >
                   <input
@@ -144,6 +147,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
           </Button>
           <Button
             disabled={isSaving || selectedRecipeIds.length === 0}
+            data-testid="meal-picker-add"
             onClick={() => void handleSelect()}
           >
             {selectedRecipeIds.length > 0 ? `Add (${selectedRecipeIds.length})` : 'Add'}

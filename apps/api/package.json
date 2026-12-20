@@ -6,7 +6,8 @@
     "#src/*": "./src/*.ts"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
   },
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env.local src/listener.ts",

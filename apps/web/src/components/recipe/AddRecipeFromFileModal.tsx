@@ -126,6 +126,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
           <input
             ref={fileInputRef}
             type="file"
+            data-testid="file-input"
             accept=".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf"
             className="hidden"
             onChange={handleFileChange}
@@ -160,7 +161,11 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
             Cancel
           </Button>
           {file && (
-            <Button disabled={isPending} onClick={() => submitMutation.mutate(file)}>
+            <Button
+              disabled={isPending}
+              data-testid="file-submit"
+              onClick={() => submitMutation.mutate(file)}
+            >
               {pendingLabel ?? 'Upload File'}
             </Button>
           )}

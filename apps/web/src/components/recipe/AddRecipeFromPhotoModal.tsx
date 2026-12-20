@@ -140,6 +140,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
             ref={fileInputRef}
             type="file"
             accept="image/*"
+            data-testid="photo-input"
             multiple
             className="hidden"
             onChange={handleFileChange}
@@ -171,7 +172,11 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
             Cancel
           </Button>
           {photos.length > 0 && (
-            <Button disabled={isPending} onClick={() => submitMutation.mutate(photos)}>
+            <Button
+              disabled={isPending}
+              data-testid="photo-submit"
+              onClick={() => submitMutation.mutate(photos)}
+            >
               {pendingLabel ?? 'Upload Photos'}
             </Button>
           )}
