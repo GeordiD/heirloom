@@ -39,7 +39,7 @@ test('adds a recipe from a photo', async ({ page }) => {
   await page.getByTestId('add-photo').click();
 
   const chooser = page.waitForEvent('filechooser');
-  await page.getByTestId('photo-input').click();
+  await page.getByTestId('photo-select').click();
   await (await chooser).setFiles(asset('recipe-photo.png'));
   await page.getByTestId('photo-submit').click();
 
@@ -52,7 +52,7 @@ test('adds a recipe from a file', async ({ page }) => {
   await page.getByTestId('add-file').click();
 
   const chooser = page.waitForEvent('filechooser');
-  await page.getByTestId('file-input').click();
+  await page.getByTestId('file-select').click();
   await (await chooser).setFiles(asset('recipe.txt'));
   await page.getByTestId('file-submit').click();
 

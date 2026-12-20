@@ -147,7 +147,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
             {(props) => (
               <Button
                 {...props}
-                data-testid="photo-input"
+                data-testid="photo-select"
                 variant="default"
                 fullWidth
                 disabled={isPending}

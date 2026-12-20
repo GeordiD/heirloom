@@ -132,7 +132,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
             {(props) => (
               <Button
                 {...props}
-                data-testid="file-input"
+                data-testid="file-select"
                 variant="default"
                 fullWidth
                 disabled={isPending}
