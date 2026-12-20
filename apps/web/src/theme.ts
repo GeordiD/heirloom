@@ -20,7 +20,7 @@ export const theme = createTheme({
   primaryColor: 'lagoon',
   primaryShade: { light: 9, dark: 0 },
   defaultRadius: 'var(--radius)',
-  fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+  fontFamily: 'var(--font-sans)',
   // Matches Tailwind's default body line height so existing screens don't shift.
   lineHeights: { md: '1.5' },
 });
