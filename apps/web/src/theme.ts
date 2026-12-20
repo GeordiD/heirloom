@@ -19,6 +19,8 @@ export const theme = createTheme({
   colors: { lagoon },
   primaryColor: 'lagoon',
   primaryShade: { light: 9, dark: 0 },
+  // The dark-mode primary is light, so filled variants need dark text to stay legible.
+  autoContrast: true,
   defaultRadius: 'var(--radius)',
   fontFamily: 'var(--font-sans)',
   // Matches Tailwind's default body line height so existing screens don't shift.
@@ -31,10 +33,12 @@ const colors = {
   '--mantine-color-text': 'var(--foreground)',
   '--mantine-color-dimmed': 'var(--muted-foreground)',
   '--mantine-color-default-border': 'var(--border)',
+  '--mantine-color-placeholder': 'var(--muted-foreground)',
 };
 
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: colors,
-  dark: colors,
+  light: { ...colors, '--mantine-color-error': 'var(--destructive)' },
+  // In dark mode --destructive is a dark fill; the foreground variant is the legible red.
+  dark: { ...colors, '--mantine-color-error': 'var(--destructive-foreground)' },
 });
