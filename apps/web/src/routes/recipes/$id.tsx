@@ -1,8 +1,8 @@
 import { getApiClient } from '#/server/api-client';
 import { RecipeTopNav } from '#/components/recipe/RecipeTopNav';
-import { Badge } from '#/components/ui/badge';
 import { cn } from '#/lib/utils';
 import type { RecipeDetail, RecipeIngredient } from '@heirloom/api';
+import { Badge } from '@mantine/core';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { useState } from 'react';
@@ -30,7 +30,7 @@ function RecipePage() {
         <h1 data-testid="recipe-name" className="text-3xl font-bold text-foreground lg:text-4xl">
           {recipe.name}
         </h1>
-        {recipe.cuisine && <Badge variant="secondary">{recipe.cuisine}</Badge>}
+        {recipe.cuisine && <Badge variant="light">{recipe.cuisine}</Badge>}
       </header>
 
       <div className="mb-6 flex rounded-full bg-muted p-1 lg:hidden">

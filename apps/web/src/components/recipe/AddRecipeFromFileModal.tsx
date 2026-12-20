@@ -1,4 +1,3 @@
-import { Button } from '#/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -8,6 +7,7 @@ import {
 } from '#/components/ui/dialog';
 import { getApiClient } from '#/server/api-client';
 import { getApiErrorMessage } from '#/utils/response';
+import { ActionIcon, Button, FileButton } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
@@ -47,7 +47,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
   const [phase, setPhase] = useState<'uploading' | 'extracting' | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const resetFileInput = useRef<() => void>(null);
 
   const submitMutation = useMutation({
     mutationFn: async (selectedFile: File) => {
@@ -71,13 +71,12 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
     onSettled: () => setPhase(null),
   });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
+  const handleFileChange = (selectedFile: File | null) => {
     if (!selectedFile) return;
     setFile(selectedFile);
 
     // Reset input so the same file can be re-selected if removed
-    e.target.value = '';
+    resetFileInput.current?.();
   };
 
   const removeFile = () => setFile(null);
@@ -111,36 +110,37 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
                 <FileText className="size-4 shrink-0 text-muted-foreground" />
                 <span className="truncate text-sm">{file.name}</span>
               </div>
-              <button
-                type="button"
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="sm"
                 aria-label="Remove file"
                 disabled={isPending}
-                className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground disabled:pointer-events-none"
                 onClick={removeFile}
               >
                 <X className="size-3" />
-              </button>
+              </ActionIcon>
             </div>
           )}
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            data-testid="file-input"
+          <FileButton
+            resetRef={resetFileInput}
             accept=".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-
-          <Button
-            variant="outline"
-            className="w-full"
             disabled={isPending}
-            onClick={() => fileInputRef.current?.click()}
+            onChange={handleFileChange}
           >
-            <Upload className="size-4" />
-            {file ? 'Choose a Different File' : 'Select File'}
-          </Button>
+            {(props) => (
+              <Button
+                {...props}
+                variant="default"
+                fullWidth
+                disabled={isPending}
+                leftSection={<Upload className="size-4" />}
+              >
+                {file ? 'Choose a Different File' : 'Select File'}
+              </Button>
+            )}
+          </FileButton>
 
           <p className="text-center text-xs text-muted-foreground">
             Supports HTML, TXT, and PDF files
@@ -157,7 +157,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" disabled={isPending} onClick={handleClose}>
+          <Button variant="subtle" disabled={isPending} onClick={handleClose}>
             Cancel
           </Button>
           {file && (

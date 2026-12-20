@@ -2,14 +2,8 @@ import { getApiClient } from '#/server/api-client';
 import { Page } from '#/components/Page';
 import { cn } from '#/lib/utils';
 import { AddShoppingListItemModal } from '#/components/shopping-list/AddShoppingListItemModal';
-import { Button } from '#/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '#/components/ui/dropdown-menu';
 import type { ShoppingList } from '@heirloom/api';
+import { ActionIcon, Button, Menu } from '@mantine/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Check, MoreVertical, Plus, Trash2 } from 'lucide-react';
@@ -100,46 +94,43 @@ function ShoppingListPage() {
         title="Shopping List"
         actions={
           isEditMode ? (
-            <Button
-              variant="secondary"
-              size="icon"
+            <ActionIcon
+              variant="light"
+              size="lg"
               aria-label="Done editing"
               data-testid="shopping-done"
               onClick={() => setIsEditMode(false)}
             >
               <Check size={20} />
-            </Button>
+            </ActionIcon>
           ) : (
             <>
-              <Button
-                variant="secondary"
-                size="icon"
+              <ActionIcon
+                variant="light"
+                size="lg"
                 aria-label="Add item"
                 data-testid="shopping-add"
                 onClick={() => setIsAddOpen(true)}
               >
                 <Plus size={20} />
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="secondary"
-                    size="icon"
+              </ActionIcon>
+              <Menu position="bottom-end" offset={8}>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="light"
+                    size="lg"
                     aria-label="More options"
                     data-testid="shopping-menu"
                   >
                     <MoreVertical size={20} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" sideOffset={8}>
-                  <DropdownMenuItem
-                    data-testid="shopping-edit"
-                    onSelect={() => setIsEditMode(true)}
-                  >
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item data-testid="shopping-edit" onClick={() => setIsEditMode(true)}>
                     Edit list
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
             </>
           )
         }
@@ -155,8 +146,8 @@ function ShoppingListPage() {
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-muted-foreground text-lg">No items in your shopping list</p>
-            <Button className="mt-4" asChild>
-              <Link to="/">Go to Meal Plan</Link>
+            <Button className="mt-4" component={Link} to="/">
+              Go to Meal Plan
             </Button>
           </div>
         ) : (
@@ -200,16 +191,15 @@ function ShoppingListPage() {
                 </button>
 
                 {isEditMode && (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
+                  <ActionIcon
+                    variant="subtle"
+                    color="red"
                     aria-label="Delete item"
                     data-testid="shopping-item-delete"
-                    className="text-destructive hover:text-destructive"
                     onClick={() => deleteMutation.mutate(item.id)}
                   >
                     <Trash2 size={18} />
-                  </Button>
+                  </ActionIcon>
                 )}
               </li>
             ))}

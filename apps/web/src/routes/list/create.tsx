@@ -1,7 +1,6 @@
 import { getApiClient } from '#/server/api-client';
-import { Button } from '#/components/ui/button';
-import { Input } from '#/components/ui/input';
 import type { ShoppingListItemInput } from '@heirloom/api';
+import { ActionIcon, Button, Checkbox, TextInput } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { Plus, Trash2 } from 'lucide-react';
@@ -340,8 +339,8 @@ function CreateShoppingListPage() {
         ) : totalSteps === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <p className="mb-4 text-lg text-muted-foreground">No meals in your meal plan</p>
-            <Button asChild>
-              <Link to="/">Go to Meal Plan</Link>
+            <Button component={Link} to="/">
+              Go to Meal Plan
             </Button>
           </div>
         ) : currentRecipe !== null ? (
@@ -352,7 +351,7 @@ function CreateShoppingListPage() {
                 selected={ingredient.selected}
                 onToggle={() => toggleIngredient(ingredient.id)}
               >
-                <Input
+                <TextInput
                   value={ingredient.text}
                   data-testid="create-ingredient-text"
                   onChange={(e) => updateIngredientText(ingredient.id, e.target.value)}
@@ -373,7 +372,7 @@ function CreateShoppingListPage() {
                 selected={ingredient.selected}
                 onToggle={() => toggleAdditionalIngredient(ingredient.id)}
               >
-                <Input
+                <TextInput
                   value={ingredient.text}
                   onChange={(e) => updateAdditionalIngredientText(ingredient.id, e.target.value)}
                 />
@@ -387,20 +386,20 @@ function CreateShoppingListPage() {
                 addAdditionalIngredient();
               }}
             >
-              <Input
+              <TextInput
                 value={additionalIngredientText}
                 placeholder="Additional ingredient..."
                 onChange={(e) => setAdditionalIngredientText(e.target.value)}
               />
-              <Button
+              <ActionIcon
                 type="submit"
-                variant="outline"
-                size="icon"
+                variant="default"
+                size="lg"
                 aria-label="Add ingredient"
                 disabled={!additionalIngredientText.trim()}
               >
-                <Plus />
-              </Button>
+                <Plus size={16} />
+              </ActionIcon>
             </form>
           </Step>
         ) : currentCustomMeal !== null ? (
@@ -419,31 +418,31 @@ function CreateShoppingListPage() {
                   selected={ingredient.selected}
                   onToggle={() => toggleCustomIngredient(ingredient.id)}
                 >
-                  <Input
+                  <TextInput
                     value={ingredient.text}
                     placeholder="Enter ingredient..."
                     data-testid="create-ingredient-text"
                     onChange={(e) => updateCustomIngredientText(ingredient.id, e.target.value)}
                   />
-                  <Button
-                    variant="ghost"
-                    size="icon"
+                  <ActionIcon
+                    variant="subtle"
+                    size="lg"
                     aria-label="Remove ingredient"
                     onClick={() => removeCustomIngredient(ingredient.id)}
                   >
-                    <Trash2 />
-                  </Button>
+                    <Trash2 size={16} />
+                  </ActionIcon>
                 </IngredientRow>
               ))
             )}
 
             <Button
-              variant="outline"
+              variant="default"
               className="self-start"
+              leftSection={<Plus size={16} />}
               data-testid="create-custom-add"
               onClick={addCustomIngredient}
             >
-              <Plus />
               Add Ingredient
             </Button>
           </Step>
@@ -471,7 +470,7 @@ function CreateShoppingListPage() {
         <div className="flex gap-3">
           {!isFirstStep && (
             <Button
-              variant="outline"
+              variant="default"
               size="lg"
               className="flex-1"
               disabled={submitting}
@@ -516,13 +515,7 @@ type IngredientRowProps = { selected: boolean; onToggle: () => void; children: R
 function IngredientRow({ selected, onToggle, children }: IngredientRowProps) {
   return (
     <label data-testid="create-ingredient" className="flex items-center gap-3">
-      <input
-        type="checkbox"
-        data-testid="create-ingredient-toggle"
-        checked={selected}
-        onChange={onToggle}
-        className="size-5 shrink-0 cursor-pointer accent-primary"
-      />
+      <Checkbox data-testid="create-ingredient-toggle" checked={selected} onChange={onToggle} />
       <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
     </label>
   );

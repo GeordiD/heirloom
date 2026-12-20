@@ -1,6 +1,5 @@
 import { getApiClient } from '#/server/api-client';
 import { parseResponse } from 'hono/client';
-import { Button } from '#/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -8,9 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
-import { Input } from '#/components/ui/input';
-import { Label } from '#/components/ui/label';
-import { cn } from '#/lib/utils';
+import { ActionIcon, Button, Input, Textarea, TextInput } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 import { Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -99,24 +96,21 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
 
         <div className="space-y-6">
           {/* Recipe Name */}
-          <div className="space-y-1">
-            <Label htmlFor="manual-recipe-name">Recipe Name</Label>
-            <Input
-              id="manual-recipe-name"
-              data-testid="manual-name"
-              value={name}
-              placeholder="e.g. Spaghetti Carbonara"
-              disabled={isSaving}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
+          <TextInput
+            label="Recipe Name"
+            data-testid="manual-name"
+            value={name}
+            placeholder="e.g. Spaghetti Carbonara"
+            disabled={isSaving}
+            onChange={(e) => setName(e.target.value)}
+          />
 
           {/* Ingredients */}
           <div className="space-y-2">
-            <Label>Ingredients</Label>
+            <Input.Label>Ingredients</Input.Label>
             {ingredients.map((item) => (
               <div key={item.id} className="flex items-center gap-2">
-                <Input
+                <TextInput
                   value={item.text}
                   data-testid="manual-ingredient"
                   placeholder="e.g. 2 cups flour"
@@ -130,18 +124,19 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                     }
                   }}
                 />
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <ActionIcon
+                  variant="subtle"
+                  size="lg"
+                  aria-label="Remove ingredient"
                   disabled={isSaving || ingredients.length === 1}
                   onClick={() => removeIngredient(item.id)}
                 >
                   <Trash2 className="size-4" />
-                </Button>
+                </ActionIcon>
               </div>
             ))}
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               disabled={isSaving}
               data-testid="manual-add-ingredient"
@@ -154,22 +149,19 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
 
           {/* Instructions */}
           <div className="space-y-2">
-            <Label>Instructions</Label>
+            <Input.Label>Instructions</Input.Label>
             {instructions.map((item, index) => (
               <div key={item.id} className="flex items-start gap-2">
                 <span className="mt-2 w-5 shrink-0 text-right text-sm text-muted-foreground">
                   {index + 1}.
                 </span>
-                <textarea
+                <Textarea
                   value={item.text}
                   data-testid="manual-instruction"
                   placeholder="Describe this step..."
                   disabled={isSaving}
                   rows={2}
-                  className={cn(
-                    'flex-1 min-w-0 resize-none rounded-md border border-input bg-transparent px-3 py-1.5 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30',
-                    'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                  )}
+                  className="min-w-0 flex-1"
                   onChange={(e) => updateInstruction(item.id, e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -178,18 +170,19 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                     }
                   }}
                 />
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <ActionIcon
+                  variant="subtle"
+                  size="lg"
+                  aria-label="Remove step"
                   disabled={isSaving}
                   onClick={() => removeInstruction(item.id)}
                 >
                   <Trash2 className="size-4" />
-                </Button>
+                </ActionIcon>
               </div>
             ))}
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               disabled={isSaving}
               data-testid="manual-add-step"
@@ -204,7 +197,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" disabled={isSaving} onClick={handleClose}>
+          <Button variant="subtle" disabled={isSaving} onClick={handleClose}>
             Cancel
           </Button>
           <Button
