@@ -1,6 +1,6 @@
 # Mantine migration
 
-Replace shadcn/ui and Radix with [Mantine](https://mantine.dev) v8 in `apps/web`. Tickets are GitHub issues labeled `mantine`.
+Replace shadcn/ui and Radix with [Mantine](https://mantine.dev) v9 in `apps/web`. Tickets are GitHub issues labeled `mantine`.
 
 ## Goal
 

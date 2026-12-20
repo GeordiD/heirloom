@@ -1,3 +1,4 @@
+import { MantineProvider } from '@mantine/core';
 import NavBar from '#/components/NavBar';
 import { TanStackDevtools } from '@tanstack/react-devtools';
 import type { QueryClient } from '@tanstack/react-query';
@@ -7,6 +8,7 @@ import { useEffect } from 'react';
 import { getSerwist } from 'virtual:serwist';
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools';
 import appCss from '../styles.css?url';
+import { cssVariablesResolver, theme } from '../theme';
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -67,8 +69,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="prevent-document-horizontal-scroll prevent-touch-focus-zoom font-sans antialiased [overflow-wrap:anywhere] selection:bg-lagoon/24">
-        <NavBar />
-        {children}
+        <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
+          <NavBar />
+          {children}
+        </MantineProvider>
         <TanStackDevtools
           config={{
             triggerHidden: true,
