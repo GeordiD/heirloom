@@ -12,7 +12,7 @@ vp run test:e2e
 
 Pass Playwright flags directly, without a `--` (for example `vp run test:e2e --headed` or `vp run test:e2e -g "renames a recipe"`). Failed tests keep a trace in `apps/web/test-results/`; `apps/web/playwright-report/` holds the HTML report. Both are gitignored. Vitest skips everything under `e2e/`.
 
-The suite uses Chromium on the Pixel 7 device profile, light mode, `serviceWorkers: 'block'` and one worker.
+The suite uses Chromium on the Pixel 7 device profile, light mode, `serviceWorkers: 'block'` and one worker. Because Playwright's block stub resolves `register()` to `undefined`, each page load logs `Service worker registration failed TypeError: … (reading 'waiting')`. This is expected and harmless.
 
 ## How it works
 
