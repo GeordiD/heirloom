@@ -1,10 +1,14 @@
 import { Button } from '#/components/ui/button';
 import { useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
+import { useMounted } from '@mantine/hooks';
 import { Moon, Sun, SunMoon } from 'lucide-react';
 import { match } from 'ts-pattern';
 
 export default function ThemeToggle() {
-  const { colorScheme, setColorScheme } = useMantineColorScheme();
+  const { colorScheme: storedColorScheme, setColorScheme } = useMantineColorScheme();
+  // The server can't read the stored scheme, so match its `auto` until hydration is done.
+  const mounted = useMounted();
+  const colorScheme = mounted ? storedColorScheme : 'auto';
 
   function toggleMode() {
     setColorScheme(colorScheme === 'light' ? 'dark' : colorScheme === 'dark' ? 'auto' : 'light');

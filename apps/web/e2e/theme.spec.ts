@@ -2,6 +2,25 @@ import type { Page } from '@playwright/test';
 import { expect, goto, test } from './test';
 
 const scheme = (page: Page) => page.locator('html');
+const storedTheme = (page: Page) => page.evaluate(() => localStorage.getItem('theme'));
+
+// React reports hydration mismatches as console errors, and they regenerate the whole document.
+const errors = new WeakMap<Page, string[]>();
+
+test.beforeEach(({ page }) => {
+  const collected: string[] = [];
+  errors.set(page, collected);
+  page.on('pageerror', (error) => collected.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && message.text().includes('Hydration failed')) {
+      collected.push(message.text());
+    }
+  });
+});
+
+test.afterEach(({ page }) => {
+  expect(errors.get(page)).toEqual([]);
+});
 
 test('toggle cycles light, dark, auto and persists across reloads', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
@@ -12,21 +31,24 @@ test('toggle cycles light, dark, auto and persists across reloads', async ({ pag
   const toggle = page.getByTestId('theme-toggle');
   await expect(toggle).toHaveAttribute('aria-label', /auto/);
   await toggle.click();
-  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
+  await expect.poll(() => storedTheme(page)).toBe('light');
 
   await toggle.click();
   await expect(scheme(page)).toHaveAttribute('data-mantine-color-scheme', 'dark');
-  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
+  await expect.poll(() => storedTheme(page)).toBe('dark');
 
-  await page.reload();
+  await goto(page, '/');
   await expect(scheme(page)).toHaveAttribute('data-mantine-color-scheme', 'dark');
+  await expect(toggle).toHaveAttribute('aria-label', /dark/);
 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-label', /auto/);
-  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('auto');
+  await expect.poll(() => storedTheme(page)).toBe('auto');
 
-  await page.reload();
+  await goto(page, '/');
   await expect(toggle).toHaveAttribute('aria-label', /auto/);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(scheme(page)).toHaveAttribute('data-mantine-color-scheme', 'dark');
 });
 
 test('a stored preference is honored before hydration', async ({ page }) => {
