@@ -19,7 +19,7 @@ The suite uses Chromium on the Pixel 7 device profile, light mode, `serviceWorke
 `apps/web/playwright.config.ts` wires everything together.
 
 1. Global setup (`e2e/global-setup.ts`) starts a `postgres:16-alpine` container with Testcontainers, sets `DATABASE_URL` in `process.env`, runs the migrations and starts a tiny server on port 3102 for the recipe page the URL import scrapes. Its teardown stops both.
-2. The project's `webServer` entries start after global setup and inherit `DATABASE_URL`: the API on port 3101 and the web app on port 3100 (`API_ORIGIN` points it at the API). The ports differ from the dev stack so both can run at once.
+2. The project's `webServer` entries start after global setup and inherit `DATABASE_URL`: the API on port 3101 and the web app on port 3100 (`API_ORIGIN` points it at the API). The web server also gets `DEVTOOLS_CONSOLE_PIPING=off`, which `apps/web/vite.config.ts` reads to turn off the TanStack devtools console piping; with it on, the browser and server log output echo back and forth and flood the test output. The ports differ from the dev stack so both can run at once.
 3. Every test starts from the same data. `e2e/test.ts` exports a `test` whose auto fixture calls `resetDatabase`, which truncates every table (`RESTART IDENTITY CASCADE`) and re-inserts the fixtures. Import `test` and `expect` from `./test`, not from `@playwright/test`.
 
 ## Fixtures

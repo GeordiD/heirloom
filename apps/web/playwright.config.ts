@@ -26,7 +26,10 @@ export default defineConfig({
         },
         {
           command: `vp dev --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
-          env: { API_ORIGIN: `http://127.0.0.1:${API_PORT}` },
+          env: {
+            API_ORIGIN: `http://127.0.0.1:${API_PORT}`,
+            DEVTOOLS_CONSOLE_PIPING: 'off',
+          },
           url: `http://127.0.0.1:${WEB_PORT}`,
         },
       ],

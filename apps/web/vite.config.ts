@@ -24,7 +24,8 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true },
   server: { port: 3000 },
   plugins: [
-    devtools(),
+    // The piping echoes each log back and forth, so the e2e web server turns it off.
+    devtools({ consolePiping: { enabled: process.env.DEVTOOLS_CONSOLE_PIPING !== 'off' } }),
     ...nitroPlugins,
     tailwindcss(),
     tanstackStart(),
