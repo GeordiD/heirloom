@@ -73,11 +73,11 @@ The shadcn semantic vars reference the primitives, and Tailwind's `@theme inline
 | `bg-background`         | `--background`       | `--bg-base`                                |
 | `bg-lagoon`             | —                    | `--lagoon`                                 |
 
-Dark mode is automatic — switching to the `.dark` class updates the primitive vars, and all semantic utilities follow.
+Dark mode is automatic — Mantine sets `data-mantine-color-scheme` on `<html>`, which updates the primitive vars, and all semantic utilities follow.
 
 ## Dark Mode Implementation
 
 - **Toggle**: `ThemeToggle` component in the nav bar — cycles light → dark → auto
 - **Default**: System preference (`auto`)
-- **Persistence**: Stored in `localStorage` under key `theme`
-- **Flash prevention**: Inline script in `__root.tsx` applies the theme class before first paint
+- **Persistence**: Stored in `localStorage` under key `theme` by Mantine's `localStorageColorSchemeManager`
+- **Flash prevention**: Mantine's `ColorSchemeScript` in the `<head>` of `__root.tsx` sets the attribute before first paint

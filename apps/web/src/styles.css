@@ -4,7 +4,7 @@
 @import '@mantine/core/styles.layer.css';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where([data-mantine-color-scheme=dark], [data-mantine-color-scheme=dark] *));
 
 :root {
   /* basil/cream palette — light mode */
@@ -41,7 +41,7 @@
   --radius: 0.625rem;
 }
 
-.dark {
+[data-mantine-color-scheme='dark'] {
   /* basil/cream palette — dark mode */
   --sea-ink: #fffdf8;
   --sea-ink-soft: #b7b3ac;

@@ -25,7 +25,7 @@ export const theme = createTheme({
   lineHeights: { md: '1.5' },
 });
 
-// The anise vars in styles.css already switch with `.dark`, so both schemes map to the same values.
+// The anise vars in styles.css already switch with `[data-mantine-color-scheme=dark]`, so both schemes map to the same values.
 const colors = {
   '--mantine-color-body': 'var(--background)',
   '--mantine-color-text': 'var(--foreground)',
