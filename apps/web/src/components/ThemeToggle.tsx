@@ -25,6 +25,7 @@ export default function ThemeToggle() {
       aria-label={label}
       title={label}
       variant="subtle"
+      color="gray"
       size="lg"
     >
       <ToggleIcon mode={colorScheme} />

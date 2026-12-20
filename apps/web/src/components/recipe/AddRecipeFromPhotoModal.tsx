@@ -147,6 +147,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
             {(props) => (
               <Button
                 {...props}
+                data-testid="photo-input"
                 variant="default"
                 fullWidth
                 disabled={isPending}
@@ -169,7 +170,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
         </div>
 
         <DialogFooter>
-          <Button variant="subtle" disabled={isPending} onClick={handleClose}>
+          <Button variant="subtle" color="gray" disabled={isPending} onClick={handleClose}>
             Cancel
           </Button>
           {photos.length > 0 && (

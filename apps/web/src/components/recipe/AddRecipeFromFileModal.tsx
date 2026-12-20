@@ -132,6 +132,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
             {(props) => (
               <Button
                 {...props}
+                data-testid="file-input"
                 variant="default"
                 fullWidth
                 disabled={isPending}
@@ -157,7 +158,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
         </div>
 
         <DialogFooter>
-          <Button variant="subtle" disabled={isPending} onClick={handleClose}>
+          <Button variant="subtle" color="gray" disabled={isPending} onClick={handleClose}>
             Cancel
           </Button>
           {file && (

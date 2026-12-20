@@ -115,7 +115,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                   data-testid="manual-ingredient"
                   placeholder="e.g. 2 cups flour"
                   disabled={isSaving}
-                  className="flex-1"
+                  className="min-w-0 flex-1"
                   onChange={(e) => updateIngredient(item.id, e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -126,6 +126,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                 />
                 <ActionIcon
                   variant="subtle"
+                  color="gray"
                   size="lg"
                   aria-label="Remove ingredient"
                   disabled={isSaving || ingredients.length === 1}
@@ -172,6 +173,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
                 />
                 <ActionIcon
                   variant="subtle"
+                  color="gray"
                   size="lg"
                   aria-label="Remove step"
                   disabled={isSaving}
@@ -197,7 +199,7 @@ export function AddRecipeManuallyModal({ open, onClose }: Props) {
         </div>
 
         <DialogFooter>
-          <Button variant="subtle" disabled={isSaving} onClick={handleClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={handleClose}>
             Cancel
           </Button>
           <Button

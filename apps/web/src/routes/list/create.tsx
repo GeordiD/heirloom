@@ -352,6 +352,7 @@ function CreateShoppingListPage() {
                 onToggle={() => toggleIngredient(ingredient.id)}
               >
                 <TextInput
+                  className="min-w-0 flex-1"
                   value={ingredient.text}
                   data-testid="create-ingredient-text"
                   onChange={(e) => updateIngredientText(ingredient.id, e.target.value)}
@@ -373,6 +374,7 @@ function CreateShoppingListPage() {
                 onToggle={() => toggleAdditionalIngredient(ingredient.id)}
               >
                 <TextInput
+                  className="min-w-0 flex-1"
                   value={ingredient.text}
                   onChange={(e) => updateAdditionalIngredientText(ingredient.id, e.target.value)}
                 />
@@ -387,6 +389,7 @@ function CreateShoppingListPage() {
               }}
             >
               <TextInput
+                className="min-w-0 flex-1"
                 value={additionalIngredientText}
                 placeholder="Additional ingredient..."
                 onChange={(e) => setAdditionalIngredientText(e.target.value)}
@@ -419,6 +422,7 @@ function CreateShoppingListPage() {
                   onToggle={() => toggleCustomIngredient(ingredient.id)}
                 >
                   <TextInput
+                    className="min-w-0 flex-1"
                     value={ingredient.text}
                     placeholder="Enter ingredient..."
                     data-testid="create-ingredient-text"
@@ -426,6 +430,7 @@ function CreateShoppingListPage() {
                   />
                   <ActionIcon
                     variant="subtle"
+                    color="gray"
                     size="lg"
                     aria-label="Remove ingredient"
                     onClick={() => removeCustomIngredient(ingredient.id)}

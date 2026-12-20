@@ -1,4 +1,9 @@
-import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core';
+import {
+  Badge,
+  createTheme,
+  type CSSVariablesResolver,
+  type MantineColorsTuple,
+} from '@mantine/core';
 
 // Interpolated from the dark-mode primary (#83c4ba) at index 0 to the light-mode primary
 // (#134f4d) at index 9.
@@ -25,9 +30,12 @@ export const theme = createTheme({
   fontFamily: 'var(--font-sans)',
   // Matches Tailwind's default body line height so existing screens don't shift.
   lineHeights: { md: '1.5' },
+  components: {
+    Badge: Badge.extend({ styles: { label: { textTransform: 'none' } } }),
+  },
 });
 
-// The anise vars in styles.css already switch with `[data-mantine-color-scheme=dark]`, so both schemes map to the same values.
+// The anise vars in styles.css already switch with `[data-mantine-color-scheme=dark]`, so both schemes share these values (error differs).
 const colors = {
   '--mantine-color-body': 'var(--background)',
   '--mantine-color-text': 'var(--foreground)',

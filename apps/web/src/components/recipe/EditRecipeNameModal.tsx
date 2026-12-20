@@ -72,7 +72,7 @@ export function EditRecipeNameModal({ recipeId, currentName, open, onClose }: Pr
         />
 
         <DialogFooter>
-          <Button variant="subtle" disabled={isSaving} onClick={onClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
           <Button

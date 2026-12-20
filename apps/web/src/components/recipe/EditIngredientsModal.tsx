@@ -114,7 +114,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
                 value={ingredient.name}
                 data-testid="edit-ingredient-name"
                 disabled={isSaving}
-                className="flex-1"
+                className="min-w-0 flex-1"
                 classNames={{ input: ingredient.isDeleted ? 'line-through' : undefined }}
                 onChange={(e) =>
                   setIngredients((prev) =>
@@ -127,6 +127,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
               {ingredient.isDeleted ? (
                 <ActionIcon
                   variant="subtle"
+                  color="gray"
                   size="lg"
                   disabled={isSaving}
                   onClick={() => void handleDeleteOrRestore(ingredient.id, false)}
@@ -138,6 +139,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
               ) : (
                 <ActionIcon
                   variant="subtle"
+                  color="gray"
                   size="lg"
                   disabled={isSaving}
                   onClick={() => void handleDeleteOrRestore(ingredient.id, true)}
@@ -154,7 +156,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
         {errorMessage && <p className="mt-2 text-sm text-destructive">{errorMessage}</p>}
 
         <DialogFooter>
-          <Button variant="subtle" disabled={isSaving} onClick={onClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
           <Button

@@ -70,7 +70,11 @@ function AddRecipePage() {
             value={url}
             placeholder="https://example.com/recipe"
             disabled={isLoading}
-            description="Paste a link from any recipe website and we'll import it."
+            description={
+              url && !isValidUrl
+                ? undefined
+                : "Paste a link from any recipe website and we'll import it."
+            }
             error={url && !isValidUrl ? 'Please enter a valid URL' : undefined}
             onChange={(e) => {
               setUrl(e.target.value);
@@ -95,7 +99,7 @@ function AddRecipePage() {
           <Button
             key={label}
             variant="default"
-            className="h-auto flex-col py-4"
+            className="h-auto py-4"
             data-testid={testId}
             onClick={open}
           >

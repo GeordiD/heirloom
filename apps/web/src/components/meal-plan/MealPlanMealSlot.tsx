@@ -93,7 +93,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
                 aria-label="Meal name"
                 data-testid="meal-edit-input"
                 size="xs"
-                className="flex-1"
+                className="min-w-0 flex-1"
                 autoFocus
                 onChange={(e) => setEditingText(e.target.value)}
                 onKeyDown={(e) => {
@@ -117,6 +117,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
             {editingMealId === meal.id ? (
               <ActionIcon
                 variant="subtle"
+                color="gray"
                 size="lg"
                 aria-label="Save meal"
                 data-testid="meal-save"
@@ -128,6 +129,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
             ) : (
               <ActionIcon
                 variant="subtle"
+                color="gray"
                 size="lg"
                 aria-label="Remove meal"
                 data-testid="meal-slot-remove"
@@ -142,6 +144,7 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
 
       <ActionIcon
         variant="subtle"
+        color="gray"
         size="lg"
         aria-label={`Add ${mealType}`}
         data-testid="meal-slot-add"

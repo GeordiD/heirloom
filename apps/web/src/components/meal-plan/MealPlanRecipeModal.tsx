@@ -139,7 +139,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
         </div>
 
         <DialogFooter>
-          <Button variant="subtle" disabled={isSaving} onClick={handleClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={handleClose}>
             Cancel
           </Button>
           <Button
