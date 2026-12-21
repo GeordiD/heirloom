@@ -1,23 +1,23 @@
 import { Page } from '#/components/Page';
 import stylesCss from '#/styles.css?raw';
-import { cssVariablesResolver } from '#/theme';
 import {
   ActionIcon,
   Badge,
   Button,
   Card,
   Checkbox,
+  getPrimaryShade,
+  isVirtualColor,
   Menu,
-  Paper,
   Textarea,
   TextInput,
   useComputedColorScheme,
+  useMantineCssVariablesResolver,
   useMantineTheme,
-  type MantineColorShade,
-  type MantinePrimaryShade,
 } from '@mantine/core';
+import { useMounted } from '@mantine/hooks';
 import { createFileRoute } from '@tanstack/react-router';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { MoreVertical, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -26,23 +26,36 @@ export const Route = createFileRoute('/design-system')({
 });
 
 // Every custom property declared in the `:root` block of styles.css, so the list can't drift.
+// The dark-scheme block redeclares the same names, so `:root` alone gives the full list.
 const ROOT_TOKENS = Array.from(
   (/:root\s*{([^}]*)}/.exec(stylesCss)?.[1] ?? '').matchAll(/^\s*(--[\w-]+)\s*:/gm),
   (match) => match[1],
 );
 
-// Re-reads when the scheme changes, since the vars are redefined on <html>.
-function useComputedVar(name: string) {
-  const scheme = useComputedColorScheme('light');
-  const [value, setValue] = useState('');
+// Computed values of the given custom properties, re-read whenever Mantine switches the scheme
+// attribute on <html>, since the vars are redefined there.
+function useCssVarValues(names: string[]) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const key = names.join();
   useEffect(() => {
-    setValue(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
-  }, [name, scheme]);
-  return value;
+    const root = document.documentElement;
+    const read = () => {
+      const style = getComputedStyle(root);
+      setValues(
+        Object.fromEntries(
+          key.split(',').map((name) => [name, style.getPropertyValue(name).trim()]),
+        ),
+      );
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-mantine-color-scheme'] });
+    return () => observer.disconnect();
+  }, [key]);
+  return values;
 }
 
-function Swatch({ name, testId }: { name: string; testId: string }) {
-  const value = useComputedVar(name);
+function Swatch({ name, value, testId }: { name: string; value: string; testId: string }) {
   // Non-color tokens such as --radius get no swatch.
   const isColor = value !== '' && CSS.supports('color', value);
   return (
@@ -53,7 +66,9 @@ function Swatch({ name, testId }: { name: string; testId: string }) {
       />
       <div className="min-w-0 text-sm">
         <div className="font-mono text-foreground">{name}</div>
-        <div className="font-mono text-xs text-muted-foreground">{value}</div>
+        <div data-testid="swatch-value" className="font-mono text-xs text-muted-foreground">
+          {value}
+        </div>
       </div>
     </div>
   );
@@ -88,160 +103,189 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function primaryShade(scheme: 'light' | 'dark', shade: MantineColorShade | MantinePrimaryShade) {
-  return typeof shade === 'number' ? shade : shade[scheme];
-}
-
-function LagoonTuple({ name, scheme }: { name: string; scheme: 'light' | 'dark' }) {
+function LagoonTuples() {
   const theme = useMantineTheme();
-  const tuple = theme.colors[name] ?? [];
-  const primary = primaryShade(scheme, theme.primaryShade);
+  const primary = theme.colors[theme.primaryColor];
+  if (!isVirtualColor(primary)) return null;
   return (
-    <div className="mb-6">
-      <h4 className="mb-2 font-mono text-sm text-foreground">
-        {name} (primary in {scheme}: shade {primary})
-      </h4>
-      <div className="grid grid-cols-5 gap-3 sm:grid-cols-10">
-        {tuple.map((_, index) => (
-          <div key={index} data-testid="lagoon-shade" className="text-center text-xs">
-            <div
-              className="h-12 rounded-md border border-border"
-              style={{ background: `var(--mantine-color-${name}-${index})` }}
-            />
-            <div className="mt-1 font-mono text-foreground">{index}</div>
-            {index === primary && <div className="font-semibold text-primary">primary</div>}
+    <>
+      <h3 className="mb-3 text-base font-medium text-foreground">
+        {theme.primaryColor} (virtual color: {primary.light} in light, {primary.dark} in dark)
+      </h3>
+      {(
+        [
+          ['light', primary.light],
+          ['dark', primary.dark],
+        ] as const
+      ).map(([scheme, name]) => {
+        const shade = getPrimaryShade(theme, scheme);
+        return (
+          <div key={name} className="mb-6">
+            <h4 className="mb-2 font-mono text-sm text-foreground">
+              {name} (primary in {scheme}: shade {shade})
+            </h4>
+            <div className="grid grid-cols-5 gap-3 sm:grid-cols-10">
+              {theme.colors[name].map((_, index) => (
+                <div key={index} data-testid="lagoon-shade" className="text-center text-xs">
+                  <div
+                    className="h-12 rounded-md border border-border"
+                    style={{ background: `var(--mantine-color-${name}-${index})` }}
+                  />
+                  <div className="mt-1 font-mono text-foreground">{index}</div>
+                  {index === shade && <div className="font-semibold text-primary">primary</div>}
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
-    </div>
+        );
+      })}
+    </>
   );
 }
 
-const NEUTRAL_MAPPINGS = [
-  ['variant="light" color="gray"', '--secondary background, --secondary-foreground text'],
-  ['variant="subtle" color="gray"', 'transparent, --accent hover, --foreground text'],
-  ['variant="filled" color="red"', '--destructive via --mantine-color-red-filled(-hover)'],
+const RESOLVED_VARIANTS = [
+  { color: 'gray', variant: 'light' },
+  { color: 'gray', variant: 'subtle' },
+  { color: 'red', variant: 'filled' },
 ];
+
+// What the theme's variantColorResolver returns for the neutral and red button variants.
+function ResolvedVariants() {
+  const theme = useMantineTheme();
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-xs">
+        <thead>
+          <tr className="border-b border-border text-muted-foreground">
+            {['props', 'background', 'hover', 'color', 'hoverColor'].map((heading) => (
+              <th key={heading} className="py-2 pr-3 font-medium">
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {RESOLVED_VARIANTS.map(({ color, variant }) => {
+            const resolved = theme.variantColorResolver({ color, variant, theme });
+            return (
+              <tr
+                key={`${color}-${variant}`}
+                data-testid="resolved-variant"
+                className="border-b border-border align-top"
+              >
+                <td className="py-2 pr-3 font-mono whitespace-nowrap text-foreground">
+                  variant="{variant}" color="{color}"
+                </td>
+                {[resolved.background, resolved.hover, resolved.color, resolved.hoverColor].map(
+                  (value, index) => (
+                    <td key={index} className="py-2 pr-3 font-mono break-all text-muted-foreground">
+                      {value}
+                    </td>
+                  ),
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 const ICON = <Pencil size={16} />;
 
 function DesignSystemPage() {
   const scheme = useComputedColorScheme('light');
+  // The server can't read the stored scheme, so only show it once hydration is done.
+  const mounted = useMounted();
   const theme = useMantineTheme();
-  const mantineVars = Object.keys(cssVariablesResolver(theme).light);
+  const resolveCssVariables = useMantineCssVariablesResolver();
+  const mantineVars = Object.keys(resolveCssVariables?.(theme).light ?? {});
+  const values = useCssVarValues([...ROOT_TOKENS, ...mantineVars]);
   return (
     <Page title="Design system">
       <p className="mb-8 text-muted-foreground">
-        This page follows the current color scheme (now <strong>{scheme}</strong>). Use the theme
-        toggle in the nav bar to flip between light, dark and auto.
+        This page follows the current color scheme
+        {mounted && (
+          <>
+            {' '}
+            (now <strong>{scheme}</strong>)
+          </>
+        )}
+        . Use the theme toggle in the nav bar to flip between light, dark and auto.
       </p>
 
       <Section id="palette" title="Anise palette">
         <div className="grid gap-4 sm:grid-cols-2">
           {ROOT_TOKENS.map((name) => (
-            <Swatch key={name} name={name} testId="palette-swatch" />
+            <Swatch key={name} name={name} value={values[name] ?? ''} testId="palette-swatch" />
           ))}
         </div>
       </Section>
 
       <Section id="mantine" title="Mantine">
-        <h3 className="mb-3 text-base font-medium text-foreground">
-          lagoon (virtual color: lagoonLight in light, lagoonDark in dark)
-        </h3>
-        <LagoonTuple name="lagoonLight" scheme="light" />
-        <LagoonTuple name="lagoonDark" scheme="dark" />
+        <LagoonTuples />
         <h3 className="mb-3 text-base font-medium text-foreground">
           CSS variables set by cssVariablesResolver
         </h3>
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
           {mantineVars.map((name) => (
-            <Swatch key={name} name={name} testId="mantine-swatch" />
+            <Swatch key={name} name={name} value={values[name] ?? ''} testId="mantine-swatch" />
           ))}
         </div>
         <h3 className="mb-3 text-base font-medium text-foreground">
-          Neutral and red mappings (variantColorResolver, theme.ts)
+          variantColorResolver output (theme.ts)
         </h3>
-        <table className="w-full text-left text-sm">
-          <tbody>
-            {NEUTRAL_MAPPINGS.map(([props, mapping]) => (
-              <tr key={props} className="border-b border-border">
-                <td className="py-2 pr-4 font-mono text-xs text-foreground">{props}</td>
-                <td className="py-2 text-muted-foreground">{mapping}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ResolvedVariants />
       </Section>
 
-      <Section id="components" title="Components">
+      <Section id="components" title="Components (as used in the app)">
         <Group title="Button">
-          <Example props='variant="filled"'>
-            <Button variant="filled">Filled</Button>
+          <Example props="(defaults)">
+            <Button>Filled</Button>
+          </Example>
+          <Example props='size="lg"'>
+            <Button size="lg">Large</Button>
+          </Example>
+          <Example props="disabled">
+            <Button disabled>Disabled</Button>
           </Example>
           <Example props='variant="default"'>
             <Button variant="default">Default</Button>
           </Example>
-          <Example props='variant="subtle" color="gray"'>
-            <Button variant="subtle" color="gray">
-              Subtle gray
+          <Example props='variant="default" size="sm"'>
+            <Button variant="default" size="sm">
+              Small
             </Button>
           </Example>
-          <Example props='variant="light" color="gray"'>
-            <Button variant="light" color="gray">
-              Light gray
+          <Example props='variant="default" size="lg"'>
+            <Button variant="default" size="lg">
+              Large
             </Button>
-          </Example>
-          <Example props='variant="light"'>
-            <Button variant="light">Light</Button>
-          </Example>
-          <Example props='color="red"'>
-            <Button color="red">Red</Button>
-          </Example>
-          <Example props='variant="light" color="red"'>
-            <Button variant="light" color="red">
-              Light red
-            </Button>
-          </Example>
-          <Example props="disabled">
-            <Button disabled>Disabled</Button>
           </Example>
           <Example props='variant="default" disabled'>
             <Button variant="default" disabled>
               Disabled
             </Button>
           </Example>
-          <Example props="loading">
-            <Button loading>Loading</Button>
-          </Example>
-          <Example props='size="sm"'>
-            <Button size="sm">Small</Button>
-          </Example>
-          <Example props='size="sm" variant="default"'>
-            <Button size="sm" variant="default">
-              Small default
+          <Example props='variant="subtle" color="gray"'>
+            <Button variant="subtle" color="gray">
+              Subtle gray
             </Button>
           </Example>
-          <Example props='size="lg"'>
-            <Button size="lg">Large</Button>
+          <Example props='variant="subtle" color="gray" disabled'>
+            <Button variant="subtle" color="gray" disabled>
+              Disabled
+            </Button>
+          </Example>
+          <Example props='color="red" size="sm"'>
+            <Button color="red" size="sm">
+              Delete
+            </Button>
           </Example>
         </Group>
 
         <Group title="ActionIcon">
-          <Example props='variant="filled"'>
-            <ActionIcon variant="filled" aria-label="Filled">
-              {ICON}
-            </ActionIcon>
-          </Example>
-          <Example props='variant="filled" color="dark" radius="xl" size="sm"'>
-            <ActionIcon variant="filled" color="dark" radius="xl" size="sm" aria-label="Dark">
-              <Trash2 size={12} />
-            </ActionIcon>
-          </Example>
-          <Example props='variant="default"'>
-            <ActionIcon variant="default" aria-label="Default">
-              {ICON}
-            </ActionIcon>
-          </Example>
           <Example props='variant="subtle" color="gray" size="lg"'>
             <ActionIcon variant="subtle" color="gray" size="lg" aria-label="Subtle gray">
               {ICON}
@@ -252,13 +296,8 @@ function DesignSystemPage() {
               {ICON}
             </ActionIcon>
           </Example>
-          <Example props='variant="light" size="lg"'>
-            <ActionIcon variant="light" size="lg" aria-label="Light">
-              {ICON}
-            </ActionIcon>
-          </Example>
-          <Example props='variant="light" color="gray"'>
-            <ActionIcon variant="light" color="gray" aria-label="Light gray">
+          <Example props='variant="subtle" color="gray" size="lg" disabled'>
+            <ActionIcon variant="subtle" color="gray" size="lg" disabled aria-label="Disabled">
               {ICON}
             </ActionIcon>
           </Example>
@@ -267,19 +306,24 @@ function DesignSystemPage() {
               <Trash2 size={16} />
             </ActionIcon>
           </Example>
-          <Example props='variant="light" color="red"'>
-            <ActionIcon variant="light" color="red" aria-label="Light red">
-              <Trash2 size={16} />
-            </ActionIcon>
-          </Example>
-          <Example props="disabled">
-            <ActionIcon disabled aria-label="Disabled">
+          <Example props='variant="light" color="gray" size="lg"'>
+            <ActionIcon variant="light" color="gray" size="lg" aria-label="Light gray">
               {ICON}
             </ActionIcon>
           </Example>
-          <Example props="loading">
-            <ActionIcon loading aria-label="Loading">
-              {ICON}
+          <Example props='variant="default" size="lg"'>
+            <ActionIcon variant="default" size="lg" aria-label="Default">
+              <Plus size={16} />
+            </ActionIcon>
+          </Example>
+          <Example props='variant="default" size="lg" disabled'>
+            <ActionIcon variant="default" size="lg" disabled aria-label="Default disabled">
+              <Plus size={16} />
+            </ActionIcon>
+          </Example>
+          <Example props='variant="filled" color="dark" radius="xl"'>
+            <ActionIcon variant="filled" color="dark" radius="xl" aria-label="Dark">
+              <Trash2 size={12} />
             </ActionIcon>
           </Example>
         </Group>
@@ -297,96 +341,66 @@ function DesignSystemPage() {
           <Example props="label disabled">
             <TextInput label="Label" disabled defaultValue="Disabled" />
           </Example>
+          <Example props='label size="xs"'>
+            <TextInput label="Meal name" size="xs" defaultValue="Value" />
+          </Example>
+          <Example props='type="search" leftSection placeholder'>
+            <TextInput type="search" placeholder="Search..." leftSection={<Search size={16} />} />
+          </Example>
         </Group>
 
         <Group title="Textarea">
-          <Example props='label="Notes" placeholder="Placeholder" autosize'>
-            <Textarea label="Notes" placeholder="Placeholder" autosize minRows={2} />
+          <Example props='rows={2} placeholder="Describe this step..."'>
+            <Textarea rows={2} placeholder="Describe this step..." />
           </Example>
-          <Example props='label error="Something is wrong"'>
-            <Textarea label="Notes" error="Something is wrong" defaultValue="Value" />
-          </Example>
-          <Example props="label disabled">
-            <Textarea label="Notes" disabled defaultValue="Disabled" />
+          <Example props="rows={2} disabled">
+            <Textarea rows={2} disabled defaultValue="Disabled" />
           </Example>
         </Group>
 
         <Group title="Checkbox">
-          <Example props="unchecked">
-            <Checkbox label="Unchecked" />
+          <Example props="(unchecked)">
+            <Checkbox aria-label="Unchecked" />
           </Example>
-          <Example props="defaultChecked">
-            <Checkbox label="Checked" defaultChecked />
-          </Example>
-          <Example props="indeterminate">
-            <Checkbox label="Indeterminate" indeterminate />
-          </Example>
-          <Example props="disabled">
-            <Checkbox label="Disabled" disabled />
-          </Example>
-          <Example props="disabled defaultChecked">
-            <Checkbox label="Disabled checked" disabled defaultChecked />
+          <Example props="checked">
+            <Checkbox aria-label="Checked" defaultChecked />
           </Example>
         </Group>
 
         <Group title="Badge">
-          <Example props='variant="light"'>
-            <Badge variant="light">Italian</Badge>
-          </Example>
-          <Example props='variant="filled"'>
-            <Badge variant="filled">Filled</Badge>
-          </Example>
-          <Example props='variant="default"'>
-            <Badge variant="default">Default</Badge>
-          </Example>
           <Example props='variant="light" color="gray"'>
             <Badge variant="light" color="gray">
-              Gray
-            </Badge>
-          </Example>
-          <Example props='variant="light" color="red"'>
-            <Badge variant="light" color="red">
-              Red
+              Italian
             </Badge>
           </Example>
         </Group>
 
-        <Group title="Card / Paper">
-          <Example props="withBorder (as in RecipeCard)">
+        <Group title="Card">
+          <Example props="withBorder">
             <Card withBorder className="w-64">
               Card with border
             </Card>
           </Example>
-          <Example props="Card">
-            <Card className="w-64">Card</Card>
-          </Example>
-          <Example props='Paper withBorder p="md"'>
-            <Paper withBorder p="md" className="w-64">
-              Paper with border
-            </Paper>
-          </Example>
-          <Example props='Paper shadow="sm" p="md"'>
-            <Paper shadow="sm" p="md" className="w-64">
-              Paper with shadow
-            </Paper>
-          </Example>
         </Group>
 
         <Group title="Menu">
-          <Example props='Menu position="bottom-start" + Menu.Item color="red"'>
-            <Menu position="bottom-start" offset={8}>
+          <Example props='Menu position="bottom-end" offset={8} + Menu.Item color="red"'>
+            <Menu position="bottom-end" offset={8}>
               <Menu.Target>
-                <Button data-testid="menu-example-target" variant="default">
-                  Open menu
-                </Button>
+                <ActionIcon
+                  data-testid="menu-example-target"
+                  variant="light"
+                  color="gray"
+                  size="lg"
+                  aria-label="More options"
+                >
+                  <MoreVertical size={16} />
+                </ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
-                <Menu.Item leftSection={<Pencil size={14} />}>Rename</Menu.Item>
-                <Menu.Item leftSection={<Plus size={14} />}>Add</Menu.Item>
+                <Menu.Item>Rename</Menu.Item>
                 <Menu.Divider />
-                <Menu.Item color="red" leftSection={<Trash2 size={14} />}>
-                  Delete
-                </Menu.Item>
+                <Menu.Item color="red">Delete</Menu.Item>
               </Menu.Dropdown>
             </Menu>
           </Example>
