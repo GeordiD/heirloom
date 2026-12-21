@@ -12,7 +12,7 @@ This project uses **Tailwind semantic color utilities** that automatically handl
 
 - `bg-background` — Page background (set on `body`, rarely needed directly)
 - `bg-card` — Surface background (nav bar, cards, overlays)
-- `bg-accent` — Hover/chip background (icon hover states, toggle buttons, badges)
+- `bg-accent` — Row hover background (recipe cards, picker rows)
 - `bg-muted` — Subtle fill (secondary sections, muted regions)
 
 ## Border Colors
@@ -59,21 +59,29 @@ The anise palette vars (defined in `apps/web/src/styles.css`) are the raw color 
 | `--chip-line`    | `rgba(19,79,77,0.18)`    | `rgba(131,196,186,0.24)` |
 | `--bg-base`      | `#fffdf8`                | `#22211e`                |
 
-The shadcn semantic vars reference the primitives, and Tailwind's `@theme inline` exposes them as utilities:
+The semantic vars (`--foreground`, `--card`, ...) reference the primitives, and Tailwind's `@theme inline` exposes them as utilities:
 
-| Tailwind utility        | Shadcn var           | Primitive                                  |
-| ----------------------- | -------------------- | ------------------------------------------ |
-| `text-foreground`       | `--foreground`       | `--sea-ink`                                |
-| `text-muted-foreground` | `--muted-foreground` | `--sea-ink-soft`                           |
-| `text-primary`          | `--primary`          | `--lagoon-deep` (light), `--lagoon` (dark) |
-| `bg-card`               | `--card`             | `--surface`                                |
-| `bg-accent`             | `--accent`           | `--chip-bg`                                |
-| `bg-muted`              | `--muted`            | `--sand`                                   |
-| `border-border`         | `--border`           | `--chip-line`                              |
-| `bg-background`         | `--background`       | `--bg-base`                                |
-| `bg-lagoon`             | —                    | `--lagoon`                                 |
+| Tailwind utility          | Semantic var           | Primitive                                  |
+| ------------------------- | ---------------------- | ------------------------------------------ |
+| `text-foreground`         | `--foreground`         | `--sea-ink`                                |
+| `text-muted-foreground`   | `--muted-foreground`   | `--sea-ink-soft`                           |
+| `text-primary`            | `--primary`            | `--lagoon-deep` (light), `--lagoon` (dark) |
+| `bg-card`                 | `--card`               | `--surface`                                |
+| `bg-accent`               | `--accent`             | `--chip-bg`                                |
+| `bg-muted`                | `--muted`              | `--sand`                                   |
+| `border-border`           | `--border`             | `--chip-line`                              |
+| `bg-background`           | `--background`         | `--bg-base`                                |
+| `bg-primary`              | `--primary`            | `--lagoon-deep` (light), `--lagoon` (dark) |
+| `text-primary-foreground` | `--primary-foreground` | `#ffffff` (light), `--bg-base` (dark)      |
+| `bg-secondary`            | `--secondary`          | `--sand`                                   |
+| `text-destructive`        | `--destructive`        | oklch literal (differs per scheme)         |
+| `bg-lagoon`               | —                      | `--lagoon`                                 |
 
-Dark mode is automatic — Mantine sets `data-mantine-color-scheme` on `<html>`, which updates the primitive vars, and all semantic utilities follow.
+Dark mode is automatic. Mantine sets `data-mantine-color-scheme` on `<html>`, the dark values live under `[data-mantine-color-scheme='dark']` in `styles.css`, and Tailwind's `dark:` variant is bound to the same selector. All semantic utilities follow.
+
+The anise vars are the single source for both libraries. `cssVariablesResolver` in `apps/web/src/theme.ts` points Mantine's variables (`--mantine-color-body`, `--mantine-color-text`, `--mantine-color-default-border`, error and red filled colors, ...) at them, so Mantine components and Tailwind utilities render the same palette. Add a token to `styles.css` first, then map it in `theme.ts` if Mantine needs it.
+
+Styles are layered as `theme, base, mantine, components, utilities`, so a Tailwind utility at a call site always overrides Mantine's stylesheet rules (not inline styles or the `style`/`styles` props). The design system page (`/design-system`) lists every custom property declared in `:root`, so keep tokens that nothing uses out of `styles.css`.
 
 ## Mantine variants
 
