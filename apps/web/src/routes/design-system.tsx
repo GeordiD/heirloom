@@ -1,5 +1,4 @@
 import { Page } from '#/components/Page';
-import ThemeToggle from '#/components/ThemeToggle';
 import stylesCss from '#/styles.css?raw';
 import {
   ActionIcon,
@@ -126,10 +125,10 @@ const ICON = <Pencil size={16} />;
 function DesignSystemPage() {
   const scheme = useComputedColorScheme('light');
   return (
-    <Page title="Design system" actions={<ThemeToggle />}>
+    <Page title="Design system">
       <p className="mb-8 text-muted-foreground">
-        This page follows the current color scheme (now <strong>{scheme}</strong>). Use the toggle
-        to flip between light, dark and auto.
+        This page follows the current color scheme (now <strong>{scheme}</strong>). Use the theme
+        toggle in the nav bar to flip between light, dark and auto.
       </p>
 
       <Section id="palette" title="Anise palette">
