@@ -28,6 +28,7 @@ Use a maintained, richer component library instead of owning copy-pasted compone
 - The anise palette vars in `src/styles.css` (`--sea-ink`, `--lagoon`, `--surface`, ...) stay the single source of truth for both Tailwind and Mantine.
 - `primaryColor` is a generated 10-shade `lagoon` tuple spanning the light primary (`#134f4d`) to the dark primary (`#83c4ba`), with `primaryShade` set per scheme to match today's `--primary`.
 - A `cssVariablesResolver` maps Mantine's body, text, dimmed and border variables to the anise vars, so Mantine surfaces match Tailwind's `bg-card`, `text-muted-foreground`, etc.
+- A `variantColorResolver` maps `color="gray"` `light` and `subtle` variants to the anise `--secondary` and `--accent` tokens; other colors fall back to Mantine's resolver.
 - Radius and font match today's `--radius` (`0.625rem`) and `--font-sans`.
 
 ### CSS layers

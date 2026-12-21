@@ -30,7 +30,11 @@ function RecipePage() {
         <h1 data-testid="recipe-name" className="text-3xl font-bold text-foreground lg:text-4xl">
           {recipe.name}
         </h1>
-        {recipe.cuisine && <Badge variant="light">{recipe.cuisine}</Badge>}
+        {recipe.cuisine && (
+          <Badge variant="light" color="gray">
+            {recipe.cuisine}
+          </Badge>
+        )}
       </header>
 
       <div className="mb-6 flex rounded-full bg-muted p-1 lg:hidden">

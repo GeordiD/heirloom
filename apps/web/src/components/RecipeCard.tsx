@@ -17,7 +17,11 @@ export default function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h2 className="font-semibold text-foreground">{recipe.name}</h2>
-          {recipe.cuisine && <Badge variant="light">{recipe.cuisine}</Badge>}
+          {recipe.cuisine && (
+            <Badge variant="light" color="gray">
+              {recipe.cuisine}
+            </Badge>
+          )}
         </div>
         <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
       </Card>
