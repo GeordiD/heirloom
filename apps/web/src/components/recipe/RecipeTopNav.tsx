@@ -42,6 +42,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
       <div className="mb-4 flex h-10 items-center justify-between">
         <ActionIcon
           variant="light"
+          color="gray"
           size="lg"
           aria-label="Back to recipes"
           onClick={() => router.history.back()}
@@ -71,6 +72,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
               {recipe.sourceUrl && (
                 <ActionIcon
                   variant="light"
+                  color="gray"
                   size="lg"
                   aria-label="Open recipe source link"
                   onClick={handleOpenLink}
@@ -83,6 +85,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
                 <Menu.Target>
                   <ActionIcon
                     variant="light"
+                    color="gray"
                     size="lg"
                     aria-label="More options"
                     data-testid="recipe-menu"

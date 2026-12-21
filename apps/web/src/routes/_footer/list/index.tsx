@@ -96,6 +96,7 @@ function ShoppingListPage() {
           isEditMode ? (
             <ActionIcon
               variant="light"
+              color="gray"
               size="lg"
               aria-label="Done editing"
               data-testid="shopping-done"
@@ -107,6 +108,7 @@ function ShoppingListPage() {
             <>
               <ActionIcon
                 variant="light"
+                color="gray"
                 size="lg"
                 aria-label="Add item"
                 data-testid="shopping-add"
@@ -118,6 +120,7 @@ function ShoppingListPage() {
                 <Menu.Target>
                   <ActionIcon
                     variant="light"
+                    color="gray"
                     size="lg"
                     aria-label="More options"
                     data-testid="shopping-menu"

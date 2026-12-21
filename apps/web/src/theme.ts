@@ -3,6 +3,9 @@ import {
   createTheme,
   type CSSVariablesResolver,
   type MantineColorsTuple,
+  defaultVariantColorsResolver,
+  rem,
+  type VariantColorsResolver,
 } from '@mantine/core';
 
 // Interpolated from the dark-mode primary (#83c4ba) at index 0 to the light-mode primary
@@ -20,7 +23,30 @@ const lagoon: MantineColorsTuple = [
   '#134f4d',
 ];
 
+// Mantine's gray is a cool blue-gray, so the neutral variants use anise tokens instead:
+// light is the old shadcn `secondary` and subtle is the old `ghost`.
+const variantColorResolver: VariantColorsResolver = (input) => {
+  if (input.color === 'gray' && input.variant === 'light') {
+    return {
+      background: 'var(--secondary)',
+      hover: 'color-mix(in srgb, var(--secondary) 80%, transparent)',
+      color: 'var(--secondary-foreground)',
+      border: `${rem(1)} solid transparent`,
+    };
+  }
+  if (input.color === 'gray' && input.variant === 'subtle') {
+    return {
+      background: 'transparent',
+      hover: 'var(--heirloom-ghost-hover)',
+      color: 'var(--foreground)',
+      border: `${rem(1)} solid transparent`,
+    };
+  }
+  return defaultVariantColorsResolver(input);
+};
+
 export const theme = createTheme({
+  variantColorResolver,
   colors: { lagoon },
   primaryColor: 'lagoon',
   primaryShade: { light: 9, dark: 0 },
@@ -46,7 +72,15 @@ const colors = {
 
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { ...colors, '--mantine-color-error': 'var(--destructive)' },
+  light: {
+    ...colors,
+    '--mantine-color-error': 'var(--destructive)',
+    '--heirloom-ghost-hover': 'var(--accent)',
+  },
   // In dark mode --destructive is a dark fill; the foreground variant is the legible red.
-  dark: { ...colors, '--mantine-color-error': 'var(--destructive-foreground)' },
+  dark: {
+    ...colors,
+    '--mantine-color-error': 'var(--destructive-foreground)',
+    '--heirloom-ghost-hover': 'color-mix(in srgb, var(--accent) 50%, transparent)',
+  },
 });
