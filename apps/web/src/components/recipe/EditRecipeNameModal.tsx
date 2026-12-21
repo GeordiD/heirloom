@@ -1,12 +1,6 @@
 import { getApiClient } from '#/server/api-client';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '#/components/ui/dialog';
-import { Button, TextInput } from '@mantine/core';
+import { ModalFooter } from '#/components/ui/ModalFooter';
+import { Button, Modal, TextInput } from '@mantine/core';
 import { useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { useState } from 'react';
@@ -47,43 +41,32 @@ export function EditRecipeNameModal({ recipeId, currentName, open, onClose }: Pr
     }
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) onClose();
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit Recipe Name</DialogTitle>
-        </DialogHeader>
+    <Modal opened={open} onClose={onClose} title="Edit Recipe Name">
+      <TextInput
+        label="Recipe name"
+        data-testid="recipe-name-input"
+        value={name}
+        disabled={isSaving}
+        data-autofocus
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') void handleSave();
+        }}
+      />
 
-        <TextInput
-          label="Recipe name"
-          data-testid="recipe-name-input"
-          value={name}
+      <ModalFooter>
+        <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
           disabled={isSaving}
-          autoFocus
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') void handleSave();
-            if (e.key === 'Escape') onClose();
-          }}
-        />
-
-        <DialogFooter>
-          <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            disabled={isSaving}
-            data-testid="recipe-name-save"
-            onClick={() => void handleSave()}
-          >
-            {isSaving ? 'Saving…' : 'Save'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          data-testid="recipe-name-save"
+          onClick={() => void handleSave()}
+        >
+          {isSaving ? 'Saving…' : 'Save'}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }
