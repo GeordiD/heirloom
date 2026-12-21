@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as FooterRouteImport } from './routes/_footer'
 import { Route as FooterIndexRouteImport } from './routes/_footer/index'
 import { Route as RecipesIdRouteImport } from './routes/recipes/$id'
@@ -18,6 +19,11 @@ import { Route as FooterRecipesIndexRouteImport } from './routes/_footer/recipes
 import { Route as FooterListIndexRouteImport } from './routes/_footer/list/index'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 
+const DesignSystemRoute = DesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FooterRoute = FooterRouteImport.update({
   id: '/_footer',
   getParentRoute: () => rootRouteImport,
@@ -60,6 +66,7 @@ const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof FooterIndexRoute
+  '/design-system': typeof DesignSystemRoute
   '/add': typeof FooterAddRoute
   '/list/create': typeof ListCreateRoute
   '/recipes/$id': typeof RecipesIdRoute
@@ -68,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/recipes/': typeof FooterRecipesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/design-system': typeof DesignSystemRoute
   '/add': typeof FooterAddRoute
   '/list/create': typeof ListCreateRoute
   '/recipes/$id': typeof RecipesIdRoute
@@ -79,6 +87,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_footer': typeof FooterRouteWithChildren
+  '/design-system': typeof DesignSystemRoute
   '/_footer/add': typeof FooterAddRoute
   '/list/create': typeof ListCreateRoute
   '/recipes/$id': typeof RecipesIdRoute
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/design-system'
     | '/add'
     | '/list/create'
     | '/recipes/$id'
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/recipes/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/design-system'
     | '/add'
     | '/list/create'
     | '/recipes/$id'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_footer'
+    | '/design-system'
     | '/_footer/add'
     | '/list/create'
     | '/recipes/$id'
@@ -120,6 +132,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   FooterRoute: typeof FooterRouteWithChildren
+  DesignSystemRoute: typeof DesignSystemRoute
   ListCreateRoute: typeof ListCreateRoute
   RecipesIdRoute: typeof RecipesIdRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
@@ -127,6 +140,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/design-system': {
+      id: '/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof DesignSystemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_footer': {
       id: '/_footer'
       path: ''
@@ -205,6 +225,7 @@ const FooterRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   FooterRoute: FooterRouteWithChildren,
+  DesignSystemRoute: DesignSystemRoute,
   ListCreateRoute: ListCreateRoute,
   RecipesIdRoute: RecipesIdRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
