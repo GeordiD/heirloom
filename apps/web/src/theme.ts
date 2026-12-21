@@ -12,7 +12,8 @@ import {
 // Mantine applies `primaryShade` to every color's filled variant, so a per-scheme shade like
 // {light: 9, dark: 0} would also make dark-mode red a near-white. Instead lagoon is a virtual color
 // with one tuple per scheme and the default shades (light 6, dark 8) land on today's --primary:
-// #134f4d in light and #83c4ba in dark. Other shades are interpolated from white and black.
+// #134f4d in light and #83c4ba in dark. Other shades are interpolated from white and black, and
+// the shade after the primary (the filled hover) is a 10% darkening of it so black/white text stays legible.
 const lagoonLight: MantineColorsTuple = [
   '#ecf1f1',
   '#d9e3e3',
@@ -36,7 +37,7 @@ const lagoonDark: MantineColorsTuple = [
   '#8cc8bf',
   '#87c6bc',
   '#83c4ba',
-  '#284f4c',
+  '#76b0a7',
 ];
 
 // Mantine's gray is a cool blue-gray, so the neutral variants use anise tokens instead:
@@ -90,9 +91,26 @@ const colors = {
   '--mantine-color-placeholder': 'var(--muted-foreground)',
 };
 
+// Filled red follows the old shadcn destructive button (bg-destructive, hover /90, dark /60) with white text.
+const red = (filled: string, hover: string) => ({
+  '--mantine-color-red-filled': filled,
+  '--mantine-color-red-filled-hover': hover,
+});
+
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { ...colors, '--mantine-color-error': 'var(--destructive)' },
+  light: {
+    ...colors,
+    '--mantine-color-error': 'var(--destructive)',
+    ...red('var(--destructive)', 'color-mix(in srgb, var(--destructive) 90%, transparent)'),
+  },
   // In dark mode --destructive is a dark fill; the foreground variant is the legible red.
-  dark: { ...colors, '--mantine-color-error': 'var(--destructive-foreground)' },
+  dark: {
+    ...colors,
+    '--mantine-color-error': 'var(--destructive-foreground)',
+    ...red(
+      'color-mix(in srgb, var(--destructive) 60%, transparent)',
+      'color-mix(in srgb, var(--destructive) 70%, transparent)',
+    ),
+  },
 });
