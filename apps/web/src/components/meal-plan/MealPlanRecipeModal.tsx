@@ -1,5 +1,4 @@
 import { getApiClient } from '#/server/api-client';
-import { Button } from '#/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -7,8 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
-import { Input } from '#/components/ui/input';
 import type { MealType } from '@heirloom/api';
+import { Button, Checkbox, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseResponse } from 'hono/client';
 import { Plus } from 'lucide-react';
@@ -95,7 +94,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
         </DialogHeader>
 
         <div className="space-y-4">
-          <Input
+          <TextInput
             placeholder="Search recipes..."
             data-testid="meal-picker-search"
             value={search}
@@ -103,13 +102,13 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
           />
 
           <Button
-            variant="outline"
-            className="w-full"
+            variant="default"
+            fullWidth
             disabled={isSaving}
+            leftSection={<Plus size={16} />}
             data-testid="meal-picker-add-custom"
             onClick={() => void handleAddWithoutRecipe()}
           >
-            <Plus size={16} />
             Add &ldquo;{search.trim() || 'Leftovers'}&rdquo; without recipe
           </Button>
 
@@ -123,11 +122,9 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
                   data-testid="meal-picker-recipe"
                   className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-accent has-checked:bg-muted"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={selectedRecipeIds.includes(recipe.id)}
                     onChange={() => toggleRecipe(recipe.id)}
-                    className="size-5 shrink-0 accent-primary"
                   />
                   <div className="flex-1">
                     <div className="font-medium text-foreground">{recipe.name}</div>
@@ -142,7 +139,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" disabled={isSaving} onClick={handleClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={handleClose}>
             Cancel
           </Button>
           <Button

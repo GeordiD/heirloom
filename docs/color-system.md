@@ -75,6 +75,15 @@ The shadcn semantic vars reference the primitives, and Tailwind's `@theme inline
 
 Dark mode is automatic — Mantine sets `data-mantine-color-scheme` on `<html>`, which updates the primitive vars, and all semantic utilities follow.
 
+## Mantine variants
+
+Neutral buttons map to anise tokens through `variantColorResolver` in `apps/web/src/theme.ts`:
+
+- Secondary: `variant="light" color="gray"` (`--secondary` background, `--secondary-foreground` text).
+- Ghost: `variant="subtle" color="gray"` (transparent, `--accent` hover).
+
+Plain `light` and `subtle` (no `color`) are lagoon-tinted, and Mantine's other gray variants are its cool blue-gray. Use `color="gray"` on `light`/`subtle` buttons, icon buttons and badges that should look neutral.
+
 ## Dark Mode Implementation
 
 - **Toggle**: `ThemeToggle` component in the nav bar — cycles light → dark → auto

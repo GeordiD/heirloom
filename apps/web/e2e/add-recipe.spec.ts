@@ -38,7 +38,9 @@ test('adds a recipe from a photo', async ({ page }) => {
   await goto(page, '/add');
   await page.getByTestId('add-photo').click();
 
-  await page.getByTestId('photo-input').setInputFiles(asset('recipe-photo.png'));
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('photo-select').click();
+  await (await chooser).setFiles(asset('recipe-photo.png'));
   await page.getByTestId('photo-submit').click();
 
   await expect(page).toHaveURL(/\/recipes\/\d+$/);
@@ -49,7 +51,9 @@ test('adds a recipe from a file', async ({ page }) => {
   await goto(page, '/add');
   await page.getByTestId('add-file').click();
 
-  await page.getByTestId('file-input').setInputFiles(asset('recipe.txt'));
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('file-select').click();
+  await (await chooser).setFiles(asset('recipe.txt'));
   await page.getByTestId('file-submit').click();
 
   await expect(page).toHaveURL(/\/recipes\/\d+$/);

@@ -1,5 +1,4 @@
-import { Button } from '#/components/ui/button';
-import { useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
+import { ActionIcon, useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
 import { useMounted } from '@mantine/hooks';
 import { Moon, Sun, SunMoon } from 'lucide-react';
 import { match } from 'ts-pattern';
@@ -20,15 +19,17 @@ export default function ThemeToggle() {
       : `Theme mode: ${colorScheme}. Click to switch mode.`;
 
   return (
-    <Button
+    <ActionIcon
       data-testid="theme-toggle"
       onClick={toggleMode}
       aria-label={label}
       title={label}
-      variant="ghost"
+      variant="subtle"
+      color="gray"
+      size="lg"
     >
       <ToggleIcon mode={colorScheme} />
-    </Button>
+    </ActionIcon>
   );
 }
 

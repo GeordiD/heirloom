@@ -1,5 +1,4 @@
 import { getApiClient } from '#/server/api-client';
-import { Button } from '#/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -7,8 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
-import { Input } from '#/components/ui/input';
-import { Label } from '#/components/ui/label';
+import { Button, TextInput } from '@mantine/core';
 import { useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { useState } from 'react';
@@ -60,24 +58,21 @@ export function EditRecipeNameModal({ recipeId, currentName, open, onClose }: Pr
           <DialogTitle>Edit Recipe Name</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-2">
-          <Label htmlFor="recipe-name">Recipe name</Label>
-          <Input
-            id="recipe-name"
-            data-testid="recipe-name-input"
-            value={name}
-            disabled={isSaving}
-            autoFocus
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void handleSave();
-              if (e.key === 'Escape') onClose();
-            }}
-          />
-        </div>
+        <TextInput
+          label="Recipe name"
+          data-testid="recipe-name-input"
+          value={name}
+          disabled={isSaving}
+          autoFocus
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void handleSave();
+            if (e.key === 'Escape') onClose();
+          }}
+        />
 
         <DialogFooter>
-          <Button variant="ghost" disabled={isSaving} onClick={onClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
           <Button

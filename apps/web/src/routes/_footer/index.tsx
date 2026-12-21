@@ -1,9 +1,9 @@
 import { Page } from '#/components/Page';
 import { MealPlanDay } from '#/components/meal-plan/MealPlanDay';
-import { Button } from '#/components/ui/button';
 import { getApiClient } from '#/server/api-client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { Button } from '@mantine/core';
 import { parseResponse } from 'hono/client';
 
 const mealPlanQueryOptions = {
@@ -50,15 +50,21 @@ function MealPlanPage() {
 
       <div className="mt-6 flex gap-3">
         <Button
-          variant="outline"
+          variant="default"
           size="lg"
           data-testid="meal-plan-clear"
           onClick={() => void handleClearAll()}
         >
           Clear All
         </Button>
-        <Button asChild size="lg" className="flex-1" data-testid="meal-plan-create-list">
-          <Link to="/list/create">Create Shopping List</Link>
+        <Button
+          component={Link}
+          to="/list/create"
+          size="lg"
+          className="flex-1"
+          data-testid="meal-plan-create-list"
+        >
+          Create Shopping List
         </Button>
       </div>
     </Page>

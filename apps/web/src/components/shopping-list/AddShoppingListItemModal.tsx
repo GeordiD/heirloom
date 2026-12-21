@@ -1,4 +1,3 @@
-import { Button } from '#/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -6,8 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
-import { Input } from '#/components/ui/input';
-import { Label } from '#/components/ui/label';
+import { Button, TextInput } from '@mantine/core';
 import { useState } from 'react';
 
 interface Props {
@@ -50,25 +48,22 @@ export function AddShoppingListItemModal({ open, onClose, onAdd }: Props) {
           <DialogTitle>Add Item</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-2">
-          <Label htmlFor="item-text">Item</Label>
-          <Input
-            id="item-text"
-            data-testid="shopping-add-input"
-            value={ingredientText}
-            disabled={isSaving}
-            autoFocus
-            placeholder="e.g. Paper towels"
-            onChange={(e) => setIngredientText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void handleAdd();
-              if (e.key === 'Escape') onClose();
-            }}
-          />
-        </div>
+        <TextInput
+          label="Item"
+          data-testid="shopping-add-input"
+          value={ingredientText}
+          disabled={isSaving}
+          autoFocus
+          placeholder="e.g. Paper towels"
+          onChange={(e) => setIngredientText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void handleAdd();
+            if (e.key === 'Escape') onClose();
+          }}
+        />
 
         <DialogFooter>
-          <Button variant="ghost" disabled={isSaving} onClick={onClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
           <Button

@@ -1,6 +1,5 @@
 import { getApiClient } from '#/server/api-client';
 import { getApiErrorMessage } from '#/utils/response';
-import { Button } from '#/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -8,8 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog';
-import { Input } from '#/components/ui/input';
 import type { RecipeDetail } from '@heirloom/api';
+import { ActionIcon, Button, TextInput } from '@mantine/core';
 import { useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { RefreshCw, Trash2 } from 'lucide-react';
@@ -111,11 +110,12 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
               data-testid="edit-ingredient"
               className="flex items-center gap-2"
             >
-              <Input
+              <TextInput
                 value={ingredient.name}
                 data-testid="edit-ingredient-name"
                 disabled={isSaving}
-                className={['flex-1', ingredient.isDeleted ? 'line-through' : undefined].join(' ')}
+                className="min-w-0 flex-1"
+                classNames={{ input: ingredient.isDeleted ? 'line-through' : undefined }}
                 onChange={(e) =>
                   setIngredients((prev) =>
                     prev.map((ing) =>
@@ -125,27 +125,29 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
                 }
               />
               {ingredient.isDeleted ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="lg"
                   disabled={isSaving}
                   onClick={() => void handleDeleteOrRestore(ingredient.id, false)}
                   aria-label="Restore ingredient"
                   data-testid="edit-ingredient-restore"
                 >
                   <RefreshCw size={16} />
-                </Button>
+                </ActionIcon>
               ) : (
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="lg"
                   disabled={isSaving}
                   onClick={() => void handleDeleteOrRestore(ingredient.id, true)}
                   aria-label="Remove ingredient"
                   data-testid="edit-ingredient-remove"
                 >
                   <Trash2 size={16} />
-                </Button>
+                </ActionIcon>
               )}
             </div>
           ))}
@@ -154,7 +156,7 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
         {errorMessage && <p className="mt-2 text-sm text-destructive">{errorMessage}</p>}
 
         <DialogFooter>
-          <Button variant="ghost" disabled={isSaving} onClick={onClose}>
+          <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
             Cancel
           </Button>
           <Button
