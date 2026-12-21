@@ -1,5 +1,6 @@
 import { Page } from '#/components/Page';
 import stylesCss from '#/styles.css?raw';
+import { cssVariablesResolver } from '#/theme';
 import {
   ActionIcon,
   Badge,
@@ -12,6 +13,8 @@ import {
   TextInput,
   useComputedColorScheme,
   useMantineTheme,
+  type MantineColorShade,
+  type MantinePrimaryShade,
 } from '@mantine/core';
 import { createFileRoute } from '@tanstack/react-router';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
@@ -27,20 +30,6 @@ const ROOT_TOKENS = Array.from(
   (/:root\s*{([^}]*)}/.exec(stylesCss)?.[1] ?? '').matchAll(/^\s*(--[\w-]+)\s*:/gm),
   (match) => match[1],
 );
-
-const MANTINE_VARS = [
-  '--mantine-color-body',
-  '--mantine-color-text',
-  '--mantine-color-dimmed',
-  '--mantine-color-default-border',
-  '--mantine-color-placeholder',
-  '--mantine-color-error',
-  '--mantine-color-gray-light',
-  '--mantine-color-gray-light-hover',
-  '--mantine-color-gray-light-color',
-];
-
-const LAGOON_SHADES = Array.from({ length: 10 }, (_, index) => index);
 
 // Re-reads when the scheme changes, since the vars are redefined on <html>.
 function useComputedVar(name: string) {
@@ -99,31 +88,47 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function LagoonShades() {
+function primaryShade(scheme: 'light' | 'dark', shade: MantineColorShade | MantinePrimaryShade) {
+  return typeof shade === 'number' ? shade : shade[scheme];
+}
+
+function LagoonTuple({ name, scheme }: { name: string; scheme: 'light' | 'dark' }) {
   const theme = useMantineTheme();
-  const scheme = useComputedColorScheme('light');
-  const shade =
-    typeof theme.primaryShade === 'number' ? theme.primaryShade : theme.primaryShade[scheme];
+  const tuple = theme.colors[name] ?? [];
+  const primary = primaryShade(scheme, theme.primaryShade);
   return (
-    <div className="mb-6 grid grid-cols-5 gap-3 sm:grid-cols-10">
-      {LAGOON_SHADES.map((index) => (
-        <div key={index} data-testid="lagoon-shade" className="text-center text-xs">
-          <div
-            className="h-12 rounded-md border border-border"
-            style={{ background: `var(--mantine-color-lagoon-${index})` }}
-          />
-          <div className="mt-1 font-mono text-foreground">{index}</div>
-          {index === shade && <div className="font-semibold text-primary">primary</div>}
-        </div>
-      ))}
+    <div className="mb-6">
+      <h4 className="mb-2 font-mono text-sm text-foreground">
+        {name} (primary in {scheme}: shade {primary})
+      </h4>
+      <div className="grid grid-cols-5 gap-3 sm:grid-cols-10">
+        {tuple.map((_, index) => (
+          <div key={index} data-testid="lagoon-shade" className="text-center text-xs">
+            <div
+              className="h-12 rounded-md border border-border"
+              style={{ background: `var(--mantine-color-${name}-${index})` }}
+            />
+            <div className="mt-1 font-mono text-foreground">{index}</div>
+            {index === primary && <div className="font-semibold text-primary">primary</div>}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
+
+const NEUTRAL_MAPPINGS = [
+  ['variant="light" color="gray"', '--secondary background, --secondary-foreground text'],
+  ['variant="subtle" color="gray"', 'transparent, --accent hover, --foreground text'],
+  ['variant="filled" color="red"', '--destructive via --mantine-color-red-filled(-hover)'],
+];
 
 const ICON = <Pencil size={16} />;
 
 function DesignSystemPage() {
   const scheme = useComputedColorScheme('light');
+  const theme = useMantineTheme();
+  const mantineVars = Object.keys(cssVariablesResolver(theme).light);
   return (
     <Page title="Design system">
       <p className="mb-8 text-muted-foreground">
@@ -141,15 +146,31 @@ function DesignSystemPage() {
 
       <Section id="mantine" title="Mantine">
         <h3 className="mb-3 text-base font-medium text-foreground">
-          lagoon (primaryShade light: 9, dark: 0)
+          lagoon (virtual color: lagoonLight in light, lagoonDark in dark)
         </h3>
-        <LagoonShades />
-        <h3 className="mb-3 text-base font-medium text-foreground">Mapped CSS variables</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {MANTINE_VARS.map((name) => (
+        <LagoonTuple name="lagoonLight" scheme="light" />
+        <LagoonTuple name="lagoonDark" scheme="dark" />
+        <h3 className="mb-3 text-base font-medium text-foreground">
+          CSS variables set by cssVariablesResolver
+        </h3>
+        <div className="mb-6 grid gap-4 sm:grid-cols-2">
+          {mantineVars.map((name) => (
             <Swatch key={name} name={name} testId="mantine-swatch" />
           ))}
         </div>
+        <h3 className="mb-3 text-base font-medium text-foreground">
+          Neutral and red mappings (variantColorResolver, theme.ts)
+        </h3>
+        <table className="w-full text-left text-sm">
+          <tbody>
+            {NEUTRAL_MAPPINGS.map(([props, mapping]) => (
+              <tr key={props} className="border-b border-border">
+                <td className="py-2 pr-4 font-mono text-xs text-foreground">{props}</td>
+                <td className="py-2 text-muted-foreground">{mapping}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Section>
 
       <Section id="components" title="Components">
