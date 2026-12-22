@@ -59,6 +59,9 @@ export function RecipeFilters({ recipes, value, onChange }: Props) {
               )
             }
             data-testid="recipe-filters"
+            // Without the text, the padding and margin would push the icon off centre.
+            className="max-[360px]:px-3"
+            classNames={{ section: 'max-[360px]:data-[position=left]:me-0' }}
           >
             {/* The search has no room left beside the text on the narrowest phones. */}
             <span className="max-[360px]:sr-only">Filters</span>

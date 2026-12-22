@@ -19,9 +19,17 @@ function gate() {
   return { open, opened };
 }
 
+/** Resolves once `count` changes have been saved. */
+function waitForSaves(page: Page, count: number) {
+  let saves = 0;
+  return page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && ++saves === count,
+  );
+}
+
 /** Toggles the open recipe's star and waits until the change is saved. */
 async function toggleFavorite(page: Page) {
-  const saved = page.waitForResponse((response) => response.request().method() === 'PATCH');
+  const saved = waitForSaves(page, 1);
   await page.getByTestId('recipe-favorite').click();
   expect((await saved).ok()).toBe(true);
 }
@@ -55,11 +63,20 @@ test('favorites and unfavorites a recipe', async ({ page }) => {
   await tikkaCard.getByTestId('favorite-star').click();
   await expect(page.getByTestId('recipe-name')).toHaveText(tikka.name);
 
+  const listRefreshed = page.waitForResponse('**/api/v1/recipes');
   await toggleFavorite(page);
   await expect(star).toHaveAccessibleName('Add to favorites');
-  // Going back shows the cached list, which must have been refreshed.
+  await listRefreshed;
+  // Holds any later fetch, so going back can only show what the save left in the cache.
+  const laterFetch = gate();
+  await page.route('**/api/v1/recipes', async (route) => {
+    await laterFetch.opened;
+    await route.continue();
+  });
   await page.getByRole('button', { name: 'Back to recipes' }).click();
+  await expect(tikkaCard).toBeVisible();
   await expect(tikkaCard.getByTestId('favorite-star')).toHaveCount(0);
+  laterFetch.open();
 
   await goto(page, '/recipes');
   await favoritesFilter(page).click();
@@ -105,8 +122,8 @@ test('ends on the last of several quick taps', async ({ page }) => {
   const saved: unknown[] = [];
   await page.route('**/api/v1/recipes/2', async (route) => {
     if (route.request().method() !== 'PATCH') return route.continue();
-    await firstSave.opened;
     saved.push(route.request().postDataJSON());
+    await firstSave.opened;
     await route.continue();
   });
 
@@ -116,26 +133,63 @@ test('ends on the last of several quick taps', async ({ page }) => {
   await expect(star).toHaveAccessibleName('Add to favorites');
   await star.click();
   await expect(star).toHaveAccessibleName('Remove from favorites');
-  const lastSave = page.waitForResponse(
-    (response) => response.request().method() === 'PATCH' && saved.length === 3,
-  );
+  // Once a later request has made the round trip, any PATCH already sent has arrived too.
+  await page.evaluate(() => fetch('/api/v1/recipes/2').then((response) => response.ok));
+  expect(saved).toHaveLength(1);
+  const allSaved = waitForSaves(page, 3);
   firstSave.open();
-  await lastSave;
+  await allSaved;
 
   expect(saved).toEqual([{ isFavorite: true }, { isFavorite: false }, { isFavorite: true }]);
   await goto(page, tikkaPath);
   await expect(star).toHaveAccessibleName('Remove from favorites');
 });
 
+test('saves queued taps to their own recipe after switching recipes', async ({ page }) => {
+  await goto(page, tikkaPath);
+  await page.getByTestId('nav-home').click();
+  await page.getByRole('link', { name: mealPlan.recipeSlot.recipeName }).click();
+  await expect(page.getByTestId('recipe-name')).toHaveText(carbonara.name);
+  const star = page.getByTestId('recipe-favorite');
+  const firstSave = gate();
+  const saved: string[] = [];
+  await page.route('**/api/v1/recipes/*', async (route) => {
+    const request = route.request();
+    if (request.method() !== 'PATCH') return route.continue();
+    saved.push(`${new URL(request.url()).pathname} ${request.postData()}`);
+    await firstSave.opened;
+    await route.continue();
+  });
+
+  await star.click();
+  await expect(star).toHaveAccessibleName('Remove from favorites');
+  await star.click();
+  await expect(star).toHaveAccessibleName('Add to favorites');
+  // Straight from one recipe to another, which reuses the page component.
+  await page.evaluate(() => history.go(-2));
+  await expect(page.getByTestId('recipe-name')).toHaveText(tikka.name);
+  const allSaved = waitForSaves(page, 2);
+  firstSave.open();
+  await allSaved;
+
+  expect(saved).toEqual([
+    '/api/v1/recipes/1 {"isFavorite":true}',
+    '/api/v1/recipes/1 {"isFavorite":false}',
+  ]);
+});
+
 test('empties the star again when saving fails', async ({ page }) => {
   await goto(page, tikkaPath);
   await page.route('**/api/v1/recipes/2', (route) => route.abort());
-  const alerted = page.waitForEvent('dialog');
+  // Accepted from a handler, because the alert can open before the click has returned.
+  const alerts: string[] = [];
+  page.on('dialog', (dialog) => {
+    alerts.push(dialog.message());
+    void dialog.accept();
+  });
 
   await page.getByTestId('recipe-favorite').click();
 
-  const dialog = await alerted;
-  expect(dialog.message()).toContain('Failed to add recipe to favorites');
-  await dialog.accept();
+  await expect.poll(() => alerts).toEqual([expect.stringContaining('add recipe to favorites')]);
   await expect(page.getByTestId('recipe-favorite')).toHaveAccessibleName('Add to favorites');
 });
