@@ -5,7 +5,10 @@ import { apiError } from '#src/utils/errors';
 import { idParamsSchema, validateId, validateJson } from '#src/utils/validation';
 import { recipeService, type RecipeDetail, type RecipeSummary } from '#src/services/recipeService';
 
-const updateRecipeNameInputSchema = z.object({ name: z.string().trim().min(1) });
+const updateRecipeInputSchema = z
+  .object({ name: z.string().trim().min(1), archived: z.boolean() })
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0);
 const markIngredientDoNotUseInputSchema = z.object({ value: z.boolean() });
 const upsertIngredientSubstitutionInputSchema = z.object({ ingredient: z.string() });
 
@@ -25,10 +28,9 @@ export const recipeRoutes = new Hono()
       return c.json<RecipeDetail, 200>(recipe, 200);
     },
   )
-  .patch('/:id', validateId, validateJson(updateRecipeNameInputSchema), async (c) => {
+  .patch('/:id', validateId, validateJson(updateRecipeInputSchema), async (c) => {
     const { id } = c.req.valid('param');
-    const { name } = c.req.valid('json');
-    const updated = await recipeService.updateRecipeName(id, name);
+    const updated = await recipeService.updateRecipe(id, c.req.valid('json'));
     return updated ? c.body(null, 204) : c.json(apiError('NOT_FOUND', 'Recipe not found'), 404);
   })
   .delete('/:id', validateId, async (c) => {

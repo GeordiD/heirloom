@@ -10,6 +10,12 @@ export type RecipeSummary = {
   totalTime: string | null;
   servings: string | null;
   cuisine: string | null;
+  isArchived: boolean;
+};
+
+export type RecipeUpdate = {
+  name?: string;
+  archived?: boolean;
 };
 
 export type RecipeIngredient = {
@@ -43,6 +49,7 @@ class RecipeService {
       totalTime: r.totalTime,
       servings: r.servings,
       cuisine: r.cuisine,
+      isArchived: r.archivedAt !== null,
     }));
   }
 
@@ -79,6 +86,7 @@ class RecipeService {
       totalTime: recipe.totalTime,
       servings: recipe.servings,
       cuisine: recipe.cuisine,
+      isArchived: recipe.archivedAt !== null,
       sourceUrl: recipe.sourceUrl,
       ingredients: recipe.ingredientGroups.map((group) => ({
         name: group.name,
@@ -99,11 +107,14 @@ class RecipeService {
     };
   }
 
-  async updateRecipeName(id: number, name: string): Promise<boolean> {
+  async updateRecipe(id: number, { name, archived }: RecipeUpdate): Promise<boolean> {
     const db = await getDb();
+    const now = new Date();
+    // Drizzle leaves columns set to undefined unchanged.
+    const archivedAt = archived === undefined ? undefined : archived ? now : null;
     const result = await db
       .update(recipes)
-      .set({ name, updatedAt: new Date() })
+      .set({ name, archivedAt, updatedAt: now })
       .where(eq(recipes.id, id))
       .returning();
     return result.length > 0;
