@@ -1,5 +1,6 @@
 import { fixtures } from '@heirloom/api/testing';
 import type { Locator, Page } from '@playwright/test';
+import { pickCuisine } from './pickCuisine';
 import { expect, goto, test } from './test';
 
 const { recipeSlot, customSlot } = fixtures.mealPlan;
@@ -36,11 +37,48 @@ test('adds a recipe to a day slot', async ({ page }) => {
   );
 });
 
+test('filters the recipe picker by cuisine', async ({ page }) => {
+  await goto(page, '/');
+  await slot(page, 'wednesday', 'dinner').getByTestId('meal-slot-add').click();
+  const rows = page.getByTestId('meal-picker-recipe');
+  await expect(page.getByTestId('recipe-search')).toBeFocused();
+
+  await pickCuisine(page, 'Mexican');
+
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Black Bean Tacos');
+
+  await page.getByTestId('recipe-filter-cuisine-clear').click();
+
+  await expect(rows).toHaveCount(fixtures.recipes.length);
+
+  // Escape closes only the filters, not the picker under them.
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByTestId('recipe-filter-cuisine')).toBeHidden();
+  await expect(rows).toHaveCount(fixtures.recipes.length);
+});
+
+test('resets the recipe picker filters on close', async ({ page }) => {
+  await goto(page, '/');
+  const add = slot(page, 'wednesday', 'dinner').getByTestId('meal-slot-add');
+  await add.click();
+  await pickCuisine(page, 'Mexican');
+  await page.getByTestId('recipe-search').fill('tacos');
+
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await add.click();
+
+  await expect(page.getByTestId('meal-picker-recipe')).toHaveCount(fixtures.recipes.length);
+  await expect(page.getByTestId('recipe-search')).toHaveValue('');
+  await expect(page.getByTestId('recipe-filters-count')).toHaveCount(0);
+});
+
 test('adds custom text to a day slot', async ({ page }) => {
   await goto(page, '/');
   await slot(page, 'wednesday', 'lunch').getByTestId('meal-slot-add').click();
 
-  await page.getByTestId('meal-picker-search').fill('Office lunch');
+  await page.getByTestId('recipe-search').fill('Office lunch');
   await page.getByTestId('meal-picker-add-custom').click();
 
   await expect(slot(page, 'wednesday', 'lunch').getByTestId('meal')).toHaveText('Office lunch');
