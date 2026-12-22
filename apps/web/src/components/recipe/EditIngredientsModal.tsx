@@ -1,14 +1,8 @@
 import { getApiClient } from '#/server/api-client';
 import { getApiErrorMessage } from '#/utils/response';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '#/components/ui/dialog';
+import { ModalFooter } from '#/components/ui/ModalFooter';
 import type { RecipeDetail } from '@heirloom/api';
-import { ActionIcon, Button, TextInput } from '@mantine/core';
+import { ActionIcon, Button, Modal, TextInput } from '@mantine/core';
 import { useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { RefreshCw, Trash2 } from 'lucide-react';
@@ -88,86 +82,79 @@ export function EditIngredientsModal({ recipe, open, onClose }: Props) {
     }
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) {
-      setIngredients(flattenIngredients(recipe));
-      setErrorMessage('');
-      onClose();
-    }
+  const handleClose = () => {
+    setIngredients(flattenIngredients(recipe));
+    setErrorMessage('');
+    onClose();
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit Ingredients</DialogTitle>
-        </DialogHeader>
-
-        <div className="max-h-96 space-y-3.5 overflow-y-auto">
-          {ingredients.map((ingredient) => (
-            <div
-              key={ingredient.id}
-              data-testid="edit-ingredient"
-              className="flex items-center gap-2"
-            >
-              <TextInput
-                value={ingredient.name}
-                data-testid="edit-ingredient-name"
-                disabled={isSaving}
-                className="min-w-0 flex-1"
-                classNames={{ input: ingredient.isDeleted ? 'line-through' : undefined }}
-                onChange={(e) =>
-                  setIngredients((prev) =>
-                    prev.map((ing) =>
-                      ing.id === ingredient.id ? { ...ing, name: e.target.value } : ing,
-                    ),
-                  )
-                }
-              />
-              {ingredient.isDeleted ? (
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="lg"
-                  disabled={isSaving}
-                  onClick={() => void handleDeleteOrRestore(ingredient.id, false)}
-                  aria-label="Restore ingredient"
-                  data-testid="edit-ingredient-restore"
-                >
-                  <RefreshCw size={16} />
-                </ActionIcon>
-              ) : (
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="lg"
-                  disabled={isSaving}
-                  onClick={() => void handleDeleteOrRestore(ingredient.id, true)}
-                  aria-label="Remove ingredient"
-                  data-testid="edit-ingredient-remove"
-                >
-                  <Trash2 size={16} />
-                </ActionIcon>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {errorMessage && <p className="mt-2 text-sm text-destructive">{errorMessage}</p>}
-
-        <DialogFooter>
-          <Button variant="subtle" color="gray" disabled={isSaving} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            disabled={isSaving}
-            data-testid="edit-ingredients-save"
-            onClick={() => void handleSave()}
+    <Modal opened={open} onClose={handleClose} title="Edit Ingredients">
+      <div className="max-h-96 space-y-3.5 overflow-y-auto">
+        {ingredients.map((ingredient, index) => (
+          <div
+            key={ingredient.id}
+            data-testid="edit-ingredient"
+            className="flex items-center gap-2"
           >
-            {isSaving ? 'Saving…' : 'Save'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            <TextInput
+              value={ingredient.name}
+              data-testid="edit-ingredient-name"
+              data-autofocus={index === 0 || undefined}
+              disabled={isSaving}
+              className="min-w-0 flex-1"
+              classNames={{ input: ingredient.isDeleted ? 'line-through' : undefined }}
+              onChange={(e) =>
+                setIngredients((prev) =>
+                  prev.map((ing) =>
+                    ing.id === ingredient.id ? { ...ing, name: e.target.value } : ing,
+                  ),
+                )
+              }
+            />
+            {ingredient.isDeleted ? (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
+                disabled={isSaving}
+                onClick={() => void handleDeleteOrRestore(ingredient.id, false)}
+                aria-label="Restore ingredient"
+                data-testid="edit-ingredient-restore"
+              >
+                <RefreshCw size={16} />
+              </ActionIcon>
+            ) : (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
+                disabled={isSaving}
+                onClick={() => void handleDeleteOrRestore(ingredient.id, true)}
+                aria-label="Remove ingredient"
+                data-testid="edit-ingredient-remove"
+              >
+                <Trash2 size={16} />
+              </ActionIcon>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {errorMessage && <p className="mt-2 text-sm text-destructive">{errorMessage}</p>}
+
+      <ModalFooter>
+        <Button variant="subtle" color="gray" disabled={isSaving} onClick={handleClose}>
+          Cancel
+        </Button>
+        <Button
+          disabled={isSaving}
+          data-testid="edit-ingredients-save"
+          onClick={() => void handleSave()}
+        >
+          {isSaving ? 'Saving…' : 'Save'}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

@@ -1,12 +1,6 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '#/components/ui/dialog';
+import { ModalFooter } from '#/components/ui/ModalFooter';
 import { getApiClient } from '#/server/api-client';
-import { ActionIcon, Button, FileButton } from '@mantine/core';
+import { ActionIcon, Button, FileButton, Modal } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
@@ -95,95 +89,86 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
     onClose();
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) handleClose();
-  };
-
   const isPending = submitMutation.isPending;
 
   const pendingLabel =
     phase === 'uploading' ? 'Uploading…' : phase === 'extracting' ? 'Extracting recipe…' : null;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Add Recipe from Photo</DialogTitle>
-        </DialogHeader>
+    <Modal opened={open} onClose={handleClose} title="Add Recipe from Photo">
+      <div className="space-y-4">
+        {photos.length > 0 && (
+          <div className="grid grid-cols-3 gap-2">
+            {photos.map((photo, i) => (
+              <div key={photo.objectUrl} className="relative aspect-square">
+                <img
+                  src={photo.objectUrl}
+                  alt={`Recipe photo ${i + 1}`}
+                  className="h-full w-full rounded-md object-cover"
+                />
+                <ActionIcon
+                  variant="filled"
+                  color="dark"
+                  radius="xl"
+                  aria-label={`Remove photo ${i + 1}`}
+                  disabled={isPending}
+                  className="absolute top-1 right-1"
+                  onClick={() => removePhoto(i)}
+                >
+                  <X className="size-4" />
+                </ActionIcon>
+              </div>
+            ))}
+          </div>
+        )}
 
-        <div className="space-y-4">
-          {photos.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
-              {photos.map((photo, i) => (
-                <div key={photo.objectUrl} className="relative aspect-square">
-                  <img
-                    src={photo.objectUrl}
-                    alt={`Recipe photo ${i + 1}`}
-                    className="h-full w-full rounded-md object-cover"
-                  />
-                  <ActionIcon
-                    variant="filled"
-                    color="dark"
-                    radius="xl"
-                    aria-label={`Remove photo ${i + 1}`}
-                    disabled={isPending}
-                    className="absolute top-1 right-1"
-                    onClick={() => removePhoto(i)}
-                  >
-                    <X className="size-4" />
-                  </ActionIcon>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <FileButton
-            multiple
-            resetRef={resetFileInput}
-            accept="image/*"
-            disabled={isPending}
-            onChange={handleFileChange}
-          >
-            {(props) => (
-              <Button
-                {...props}
-                data-testid="photo-select"
-                variant="default"
-                fullWidth
-                disabled={isPending}
-                leftSection={<ImagePlus className="size-4" />}
-              >
-                {photos.length > 0 ? 'Add More Photos' : 'Select Photos'}
-              </Button>
-            )}
-          </FileButton>
-
-          {photos.length > 0 && (
-            <p className="text-center text-xs text-muted-foreground">
-              {photos.length} {photos.length === 1 ? 'photo' : 'photos'} selected
-            </p>
-          )}
-
-          {submitMutation.isError && (
-            <p className="text-sm text-destructive">Failed to process photos. Please try again.</p>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button variant="subtle" color="gray" disabled={isPending} onClick={handleClose}>
-            Cancel
-          </Button>
-          {photos.length > 0 && (
+        <FileButton
+          multiple
+          resetRef={resetFileInput}
+          accept="image/*"
+          disabled={isPending}
+          onChange={handleFileChange}
+        >
+          {(props) => (
             <Button
+              {...props}
+              data-testid="photo-select"
+              data-autofocus
+              variant="default"
+              fullWidth
               disabled={isPending}
-              data-testid="photo-submit"
-              onClick={() => submitMutation.mutate(photos)}
+              leftSection={<ImagePlus className="size-4" />}
             >
-              {pendingLabel ?? 'Upload Photos'}
+              {photos.length > 0 ? 'Add More Photos' : 'Select Photos'}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </FileButton>
+
+        {photos.length > 0 && (
+          <p className="text-center text-xs text-muted-foreground">
+            {photos.length} {photos.length === 1 ? 'photo' : 'photos'} selected
+          </p>
+        )}
+
+        {submitMutation.isError && (
+          <p className="text-sm text-destructive">Failed to process photos. Please try again.</p>
+        )}
+      </div>
+
+      <ModalFooter>
+        <Button variant="subtle" color="gray" disabled={isPending} onClick={handleClose}>
+          Cancel
+        </Button>
+        {photos.length > 0 && (
+          <Button
+            disabled={isPending}
+            data-testid="photo-submit"
+            onClick={() => submitMutation.mutate(photos)}
+          >
+            {pendingLabel ?? 'Upload Photos'}
+          </Button>
+        )}
+      </ModalFooter>
+    </Modal>
   );
 }
