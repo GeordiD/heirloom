@@ -1,3 +1,4 @@
+import { ArchivedBadge } from '#/components/recipe/ArchivedBadge';
 import type { RecipeSummary } from '@heirloom/api';
 import { Badge, Card } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
@@ -17,11 +18,14 @@ export default function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <h2 className="font-semibold text-foreground">{recipe.name}</h2>
-          {recipe.cuisine && (
-            <Badge variant="light" color="gray">
-              {recipe.cuisine}
-            </Badge>
-          )}
+          <div className="flex flex-wrap gap-2 empty:hidden">
+            {recipe.cuisine && (
+              <Badge variant="light" color="gray">
+                {recipe.cuisine}
+              </Badge>
+            )}
+            {recipe.isArchived && <ArchivedBadge />}
+          </div>
         </div>
         <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
       </Card>

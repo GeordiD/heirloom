@@ -1,5 +1,5 @@
 import type { RecipeSummary } from '@heirloom/api';
-import { Badge, Button, Popover, Select, TextInput } from '@mantine/core';
+import { Badge, Button, Popover, Select, Switch, TextInput } from '@mantine/core';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import type { RecipeFilterState } from './filterRecipes';
 
@@ -17,7 +17,7 @@ export function RecipeFilters({ recipes, value, onChange }: Props) {
   const cuisines = [...new Set(recipes.flatMap((recipe) => recipe.cuisine || []))].sort((a, b) =>
     a.localeCompare(b),
   );
-  const activeMenuFilters = [value.cuisine].filter(Boolean).length;
+  const activeMenuFilters = [value.cuisine, value.includeArchived].filter(Boolean).length;
 
   return (
     <div className="flex gap-2">
@@ -51,7 +51,7 @@ export function RecipeFilters({ recipes, value, onChange }: Props) {
             Filters
           </Button>
         </Popover.Target>
-        <Popover.Dropdown>
+        <Popover.Dropdown className="flex flex-col gap-3">
           <Select
             label="Cuisine"
             placeholder="Any cuisine"
@@ -63,6 +63,12 @@ export function RecipeFilters({ recipes, value, onChange }: Props) {
             // A portaled list would count as a click outside and close the popover.
             comboboxProps={{ withinPortal: false }}
             data-testid="recipe-filter-cuisine"
+          />
+          <Switch
+            label="Include archived"
+            checked={value.includeArchived}
+            onChange={(e) => onChange({ ...value, includeArchived: e.target.checked })}
+            data-testid="recipe-filter-archived"
           />
         </Popover.Dropdown>
       </Popover>

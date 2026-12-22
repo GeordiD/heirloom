@@ -28,6 +28,7 @@ The suite uses Chromium on the Pixel 7 device profile, light mode, `serviceWorke
 
 - 1 user.
 - 3 recipes with ingredients, instructions and notes: Spaghetti Carbonara, Chicken Tikka Masala, Black Bean Tacos.
+- 1 archived recipe, Beef Stroganoff (`fixtures.archivedRecipe`, not part of `fixtures.recipes`).
 - A meal plan for the current week with Spaghetti Carbonara on Monday dinner and the custom text "Sushi night" on Tuesday lunch.
 - A shopping list with 3 items: Paper towels, Coffee beans (checked) and Dish soap.
 

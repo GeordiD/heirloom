@@ -27,10 +27,19 @@ async function insertFixtures(db: Db) {
   if (!user) throw new Error('Failed to insert fixture user');
 
   const recipeIdsByName = new Map<string, number>();
-  for (const recipe of fixtures.recipes) {
+  const recipes = [
+    ...fixtures.recipes.map((recipe) => ({ ...recipe, archivedAt: null })),
+    { ...fixtures.archivedRecipe, archivedAt: new Date() },
+  ];
+  for (const recipe of recipes) {
     const [row] = await db
       .insert(schema.recipes)
-      .values({ name: recipe.name, cuisine: recipe.cuisine, sourceUrl: '' })
+      .values({
+        name: recipe.name,
+        cuisine: recipe.cuisine,
+        sourceUrl: '',
+        archivedAt: recipe.archivedAt,
+      })
       .returning();
     if (!row) throw new Error(`Failed to insert fixture recipe ${recipe.name}`);
     recipeIdsByName.set(recipe.name, row.id);

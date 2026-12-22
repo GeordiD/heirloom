@@ -1,9 +1,12 @@
 import { fixtures } from '@heirloom/api/testing';
 import type { Page } from '@playwright/test';
+import { includeArchived } from './includeArchived';
 import { pickCuisine } from './pickCuisine';
 import { expect, goto, test } from './test';
+import { toggleArchived } from './toggleArchived';
 
 const [carbonara, tikka, tacos] = fixtures.recipes;
+const { archivedRecipe } = fixtures;
 
 // The rows only hold inputs, so they are found by the value the input starts with.
 function editRow(page: Page, ingredient: string) {
@@ -91,6 +94,45 @@ test('edits the ingredients of a recipe', async ({ page }) => {
   await expect(ingredient('300 g spaghetti')).toBeVisible();
   await expect(ingredient(carbonara.ingredients[1])).toHaveAttribute('data-unused', 'true');
   await expect(ingredient(carbonara.ingredients[2])).toHaveAttribute('data-unused', 'false');
+});
+
+test('archives and unarchives a recipe', async ({ page }) => {
+  await goto(page, '/recipes');
+  const cards = page.getByTestId('recipe-card');
+  const tikkaCard = cards.filter({ hasText: tikka.name });
+  const badge = page.getByTestId('archived-badge');
+  await tikkaCard.click();
+
+  await toggleArchived(page);
+  await expect(badge).toBeVisible();
+  await page.getByRole('button', { name: 'Back to recipes' }).click();
+
+  await expect(cards).toHaveCount(fixtures.recipes.length - 1);
+  await expect(tikkaCard).toHaveCount(0);
+  await expect(cards.filter({ hasText: carbonara.name })).toBeVisible();
+
+  await includeArchived(page);
+
+  await expect(page.getByTestId('recipe-filters-count')).toHaveText('1');
+  await expect(tikkaCard.getByTestId('archived-badge')).toBeVisible();
+
+  // The filter menu covers the cards.
+  await page.keyboard.press('Escape');
+  await tikkaCard.click();
+  await toggleArchived(page);
+  await expect(badge).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to recipes' }).click();
+
+  await expect(cards).toHaveCount(fixtures.recipes.length);
+  await expect(tikkaCard).toBeVisible();
+});
+
+test('opens an archived recipe by its URL', async ({ page }) => {
+  // The fixtures insert the archived recipe after the others.
+  await goto(page, `/recipes/${fixtures.recipes.length + 1}`);
+
+  await expect(page.getByTestId('recipe-name')).toHaveText(archivedRecipe.name);
+  await expect(page.getByTestId('archived-badge')).toBeVisible();
 });
 
 test('deletes a recipe', async ({ page }) => {
