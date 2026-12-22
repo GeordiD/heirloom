@@ -38,14 +38,9 @@ Production runs on Coolify with the Docker Compose build pack and [`docker-compo
 
 [Tailwind CSS](https://tailwindcss.com/) is configured in `apps/web/vite.config.ts` and `apps/web/src/styles.css`.
 
-## Shadcn
+## UI components
 
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
-
-```bash
-cd apps/web
-vp dlx shadcn@latest add button
-```
+UI components come from [Mantine](https://mantine.dev/) and are imported directly at call sites. See [`docs/plans/mantine-migration.md`](docs/plans/mantine-migration.md) for the theme and styling decisions.
 
 ## Routing
 
