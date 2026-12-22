@@ -97,7 +97,8 @@ test('keeps a planned meal when its recipe is archived', async ({ page }) => {
 
   await toggleArchived(page);
   await expect(page.getByTestId('archived-badge')).toBeVisible();
-  await page.getByRole('button', { name: 'Back to recipes' }).click();
+  // Loads the plan afresh: going back would show the one cached before archiving.
+  await goto(page, '/');
 
   await expect(planned.getByTestId('meal')).toHaveText(recipeSlot.recipeName);
 
