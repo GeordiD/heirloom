@@ -1,0 +1,13 @@
+@layer components {
+  /* Top-anchored on mobile so the on-screen keyboard doesn't push the modal around, centered from Tailwind's `sm` (40rem). */
+  @media (min-width: 40rem) {
+    .inner {
+      align-items: center;
+    }
+  }
+
+  .title {
+    font-size: var(--mantine-font-size-lg);
+    font-weight: 600;
+  }
+}

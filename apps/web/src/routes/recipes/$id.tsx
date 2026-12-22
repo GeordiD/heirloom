@@ -1,8 +1,8 @@
 import { getApiClient } from '#/server/api-client';
 import { RecipeTopNav } from '#/components/recipe/RecipeTopNav';
-import { Badge } from '#/components/ui/badge';
-import { cn } from '#/lib/utils';
+import { clsx } from 'clsx';
 import type { RecipeDetail, RecipeIngredient } from '@heirloom/api';
+import { Badge } from '@mantine/core';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { useState } from 'react';
@@ -30,7 +30,11 @@ function RecipePage() {
         <h1 data-testid="recipe-name" className="text-3xl font-bold text-foreground lg:text-4xl">
           {recipe.name}
         </h1>
-        {recipe.cuisine && <Badge variant="secondary">{recipe.cuisine}</Badge>}
+        {recipe.cuisine && (
+          <Badge variant="light" color="gray">
+            {recipe.cuisine}
+          </Badge>
+        )}
       </header>
 
       <div className="mb-6 flex rounded-full bg-muted p-1 lg:hidden">
@@ -43,11 +47,14 @@ function RecipePage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <section className={cn(activeTab !== 'ingredients' && 'hidden lg:block')}>
+        <section className={clsx(activeTab !== 'ingredients' && 'hidden lg:block')}>
           <RecipeIngredients recipe={recipe} />
         </section>
         <section
-          className={cn('flex flex-col gap-8', activeTab !== 'instructions' && 'hidden lg:flex')}
+          className={clsx(
+            'flex-col gap-8',
+            activeTab === 'instructions' ? 'flex' : 'hidden lg:flex',
+          )}
         >
           <RecipeInstructions recipe={recipe} />
           <RecipeNotes recipe={recipe} />
@@ -70,7 +77,7 @@ function TabButton({ tab, activeTab, onSelect, children }: TabButtonProps) {
     <button
       type="button"
       aria-pressed={isActive}
-      className={cn(
+      className={clsx(
         'flex-1 rounded-full py-2 text-sm font-medium transition-colors',
         isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground',
       )}
@@ -112,7 +119,7 @@ function IngredientItem({ ingredient }: { ingredient: RecipeIngredient }) {
     <li
       data-testid="recipe-ingredient"
       data-unused={ingredient.isUnused}
-      className={cn(
+      className={clsx(
         'py-2.5',
         ingredient.isUnused
           ? 'text-muted-foreground line-through'

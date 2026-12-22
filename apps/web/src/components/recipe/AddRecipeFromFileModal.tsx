@@ -1,13 +1,7 @@
-import { Button } from '#/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '#/components/ui/dialog';
+import { ModalFooter } from '#/components/ui/ModalFooter';
 import { getApiClient } from '#/server/api-client';
 import { getApiErrorMessage } from '#/utils/response';
+import { ActionIcon, Button, FileButton, Modal } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
@@ -47,7 +41,7 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
   const [phase, setPhase] = useState<'uploading' | 'extracting' | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const resetFileInput = useRef<() => void>(null);
 
   const submitMutation = useMutation({
     mutationFn: async (selectedFile: File) => {
@@ -71,13 +65,12 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
     onSettled: () => setPhase(null),
   });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
+  const handleFileChange = (selectedFile: File | null) => {
     if (!selectedFile) return;
     setFile(selectedFile);
 
     // Reset input so the same file can be re-selected if removed
-    e.target.value = '';
+    resetFileInput.current?.();
   };
 
   const removeFile = () => setFile(null);
@@ -88,89 +81,79 @@ export function AddRecipeFromFileModal({ open, onClose }: Props) {
     onClose();
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) handleClose();
-  };
-
   const isPending = submitMutation.isPending;
 
   const pendingLabel =
     phase === 'uploading' ? 'Uploading…' : phase === 'extracting' ? 'Extracting recipe…' : null;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Add Recipe from File</DialogTitle>
-        </DialogHeader>
-
-        <div className="min-w-0 space-y-4">
-          {file && (
-            <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <FileText className="size-4 shrink-0 text-muted-foreground" />
-                <span className="truncate text-sm">{file.name}</span>
-              </div>
-              <button
-                type="button"
-                aria-label="Remove file"
-                disabled={isPending}
-                className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground disabled:pointer-events-none"
-                onClick={removeFile}
-              >
-                <X className="size-3" />
-              </button>
+    <Modal opened={open} onClose={handleClose} title="Add Recipe from File">
+      <div className="min-w-0 space-y-4">
+        {file && (
+          <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <FileText className="size-4 shrink-0 text-muted-foreground" />
+              <span className="truncate text-sm">{file.name}</span>
             </div>
-          )}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            data-testid="file-input"
-            accept=".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={isPending}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload className="size-4" />
-            {file ? 'Choose a Different File' : 'Select File'}
-          </Button>
-
-          <p className="text-center text-xs text-muted-foreground">
-            Supports HTML, TXT, and PDF files
-          </p>
-
-          {submitMutation.isError && (
-            <p className="text-sm text-destructive">
-              {getApiErrorMessage(
-                submitMutation.error,
-                'Failed to process file. Please try again.',
-              )}
-            </p>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button variant="ghost" disabled={isPending} onClick={handleClose}>
-            Cancel
-          </Button>
-          {file && (
-            <Button
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="sm"
+              aria-label="Remove file"
               disabled={isPending}
-              data-testid="file-submit"
-              onClick={() => submitMutation.mutate(file)}
+              onClick={removeFile}
             >
-              {pendingLabel ?? 'Upload File'}
+              <X className="size-3" />
+            </ActionIcon>
+          </div>
+        )}
+
+        <FileButton
+          resetRef={resetFileInput}
+          accept=".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf"
+          disabled={isPending}
+          onChange={handleFileChange}
+        >
+          {(props) => (
+            <Button
+              {...props}
+              data-testid="file-select"
+              data-autofocus
+              variant="default"
+              fullWidth
+              disabled={isPending}
+              leftSection={<Upload className="size-4" />}
+            >
+              {file ? 'Choose a Different File' : 'Select File'}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </FileButton>
+
+        <p className="text-center text-xs text-muted-foreground">
+          Supports HTML, TXT, and PDF files
+        </p>
+
+        {submitMutation.isError && (
+          <p className="text-sm text-destructive">
+            {getApiErrorMessage(submitMutation.error, 'Failed to process file. Please try again.')}
+          </p>
+        )}
+      </div>
+
+      <ModalFooter>
+        <Button variant="subtle" color="gray" disabled={isPending} onClick={handleClose}>
+          Cancel
+        </Button>
+        {file && (
+          <Button
+            disabled={isPending}
+            data-testid="file-submit"
+            onClick={() => submitMutation.mutate(file)}
+          >
+            {pendingLabel ?? 'Upload File'}
+          </Button>
+        )}
+      </ModalFooter>
+    </Modal>
   );
 }

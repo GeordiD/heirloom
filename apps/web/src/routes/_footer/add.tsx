@@ -2,12 +2,9 @@ import { AddRecipeFromFileModal } from '#/components/recipe/AddRecipeFromFileMod
 import { AddRecipeFromPhotoModal } from '#/components/recipe/AddRecipeFromPhotoModal';
 import { AddRecipeManuallyModal } from '#/components/recipe/AddRecipeManuallyModal';
 import { Page } from '#/components/Page';
-import { Button } from '#/components/ui/button';
-import { Card, CardContent } from '#/components/ui/card';
-import { Input } from '#/components/ui/input';
-import { Label } from '#/components/ui/label';
 import { getApiClient } from '#/server/api-client';
 import { getApiErrorMessage } from '#/utils/response';
+import { Button, Card, TextInput } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { Camera, FileText, PenLine } from 'lucide-react';
@@ -64,42 +61,36 @@ function AddRecipePage() {
 
   return (
     <Page title="Add Recipe">
-      <Card>
-        <CardContent>
-          <form className="space-y-4" onSubmit={(e) => void handleSubmit(e)}>
-            <div className="space-y-1.5">
-              <Label htmlFor="recipe-url">Recipe URL</Label>
-              <Input
-                id="recipe-url"
-                data-testid="add-url-input"
-                type="url"
-                value={url}
-                placeholder="https://example.com/recipe"
-                disabled={isLoading}
-                onChange={(e) => {
-                  setUrl(e.target.value);
-                  setError('');
-                }}
-              />
-              {url && !isValidUrl ? (
-                <p className="text-sm text-destructive">Please enter a valid URL</p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Paste a link from any recipe website and we&apos;ll import it.
-                </p>
-              )}
-            </div>
-            <Button
-              type="submit"
-              disabled={!isValidUrl || isLoading}
-              className="w-full"
-              data-testid="add-url-submit"
-            >
-              {isLoading ? 'Adding Recipe…' : 'Add Recipe'}
-            </Button>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-          </form>
-        </CardContent>
+      <Card withBorder>
+        <form className="space-y-4" onSubmit={(e) => void handleSubmit(e)}>
+          <TextInput
+            label="Recipe URL"
+            data-testid="add-url-input"
+            type="url"
+            value={url}
+            placeholder="https://example.com/recipe"
+            disabled={isLoading}
+            description={
+              url && !isValidUrl
+                ? undefined
+                : "Paste a link from any recipe website and we'll import it."
+            }
+            error={url && !isValidUrl ? 'Please enter a valid URL' : undefined}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setError('');
+            }}
+          />
+          <Button
+            type="submit"
+            fullWidth
+            disabled={!isValidUrl || isLoading}
+            data-testid="add-url-submit"
+          >
+            {isLoading ? 'Adding Recipe…' : 'Add Recipe'}
+          </Button>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </form>
       </Card>
 
       <p className="mt-6 mb-3 text-sm text-muted-foreground">Or add it another way</p>
@@ -107,13 +98,15 @@ function AddRecipePage() {
         {alternatives.map(({ label, testId, icon: Icon, open }) => (
           <Button
             key={label}
-            variant="outline"
-            className="h-auto flex-col rounded-xl py-4"
+            variant="default"
+            className="h-auto py-4"
             data-testid={testId}
             onClick={open}
           >
-            <Icon className="size-5" />
-            {label}
+            <span className="flex flex-col items-center gap-1">
+              <Icon className="size-5" />
+              {label}
+            </span>
           </Button>
         ))}
       </div>

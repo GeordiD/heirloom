@@ -1,8 +1,8 @@
 import { Page } from '#/components/Page';
 import RecipeCard from '#/components/RecipeCard';
-import { Input } from '#/components/ui/input';
 import { getApiClient } from '#/server/api-client';
 import { useQuery } from '@tanstack/react-query';
+import { TextInput } from '@mantine/core';
 import { createFileRoute } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { Search } from 'lucide-react';
@@ -31,20 +31,15 @@ function RecipesPage() {
 
   return (
     <Page title="Recipes">
-      <div className="relative mb-4">
-        <Search
-          size={16}
-          className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          placeholder="Search recipes..."
-          aria-label="Search recipes"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
-      </div>
+      <TextInput
+        type="search"
+        placeholder="Search recipes..."
+        aria-label="Search recipes"
+        leftSection={<Search size={16} />}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="mb-4"
+      />
 
       {recipes.length === 0 ? (
         <div className="py-12 text-center text-muted-foreground">No recipes yet.</div>

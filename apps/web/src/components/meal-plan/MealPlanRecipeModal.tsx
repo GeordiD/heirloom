@@ -1,14 +1,7 @@
 import { getApiClient } from '#/server/api-client';
-import { Button } from '#/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '#/components/ui/dialog';
-import { Input } from '#/components/ui/input';
 import type { MealType } from '@heirloom/api';
+import { ModalFooter } from '#/components/ui/ModalFooter';
+import { Button, Modal, Checkbox, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseResponse } from 'hono/client';
 import { Plus } from 'lucide-react';
@@ -88,72 +81,65 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && handleClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Select Recipes</DialogTitle>
-        </DialogHeader>
+    <Modal opened={open} onClose={handleClose} title="Select Recipes">
+      <div className="space-y-4">
+        <TextInput
+          placeholder="Search recipes..."
+          data-autofocus
+          data-testid="meal-picker-search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
 
-        <div className="space-y-4">
-          <Input
-            placeholder="Search recipes..."
-            data-testid="meal-picker-search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <Button
+          variant="default"
+          fullWidth
+          disabled={isSaving}
+          leftSection={<Plus size={16} />}
+          data-testid="meal-picker-add-custom"
+          onClick={() => void handleAddWithoutRecipe()}
+        >
+          Add &ldquo;{search.trim() || 'Leftovers'}&rdquo; without recipe
+        </Button>
 
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={isSaving}
-            data-testid="meal-picker-add-custom"
-            onClick={() => void handleAddWithoutRecipe()}
-          >
-            <Plus size={16} />
-            Add &ldquo;{search.trim() || 'Leftovers'}&rdquo; without recipe
-          </Button>
-
-          <div className="-mx-3 max-h-96 overflow-y-auto">
-            {filtered.length === 0 ? (
-              <div className="py-8 text-center text-muted-foreground">No recipes found</div>
-            ) : (
-              filtered.map((recipe) => (
-                <label
-                  key={recipe.id}
-                  data-testid="meal-picker-recipe"
-                  className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-accent has-checked:bg-muted"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedRecipeIds.includes(recipe.id)}
-                    onChange={() => toggleRecipe(recipe.id)}
-                    className="size-5 shrink-0 accent-primary"
-                  />
-                  <div className="flex-1">
-                    <div className="font-medium text-foreground">{recipe.name}</div>
-                    {recipe.cuisine && (
-                      <div className="text-sm text-muted-foreground">{recipe.cuisine}</div>
-                    )}
-                  </div>
-                </label>
-              ))
-            )}
-          </div>
+        <div className="-mx-3 max-h-96 overflow-y-auto">
+          {filtered.length === 0 ? (
+            <div className="py-8 text-center text-muted-foreground">No recipes found</div>
+          ) : (
+            filtered.map((recipe) => (
+              <label
+                key={recipe.id}
+                data-testid="meal-picker-recipe"
+                className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-accent has-checked:bg-muted"
+              >
+                <Checkbox
+                  checked={selectedRecipeIds.includes(recipe.id)}
+                  onChange={() => toggleRecipe(recipe.id)}
+                />
+                <div className="flex-1">
+                  <div className="font-medium text-foreground">{recipe.name}</div>
+                  {recipe.cuisine && (
+                    <div className="text-sm text-muted-foreground">{recipe.cuisine}</div>
+                  )}
+                </div>
+              </label>
+            ))
+          )}
         </div>
+      </div>
 
-        <DialogFooter>
-          <Button variant="ghost" disabled={isSaving} onClick={handleClose}>
-            Cancel
-          </Button>
-          <Button
-            disabled={isSaving || selectedRecipeIds.length === 0}
-            data-testid="meal-picker-add"
-            onClick={() => void handleSelect()}
-          >
-            {selectedRecipeIds.length > 0 ? `Add (${selectedRecipeIds.length})` : 'Add'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <ModalFooter>
+        <Button variant="subtle" color="gray" disabled={isSaving} onClick={handleClose}>
+          Cancel
+        </Button>
+        <Button
+          disabled={isSaving || selectedRecipeIds.length === 0}
+          data-testid="meal-picker-add"
+          onClick={() => void handleSelect()}
+        >
+          {selectedRecipeIds.length > 0 ? `Add (${selectedRecipeIds.length})` : 'Add'}
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }
