@@ -24,6 +24,13 @@ export const fixtures = {
       notes: [],
     },
   ],
+  archivedRecipe: {
+    name: 'Beef Stroganoff',
+    cuisine: 'Russian',
+    ingredients: ['500 g beef sirloin', '250 g mushrooms', '1 cup sour cream'],
+    instructions: ['Sear the beef.', 'Stir in the sour cream.'],
+    notes: [],
+  },
   mealPlan: {
     recipeSlot: { dayOfWeek: 'monday', mealType: 'dinner', recipeName: 'Spaghetti Carbonara' },
     customSlot: { dayOfWeek: 'tuesday', mealType: 'lunch', customText: 'Sushi night' },

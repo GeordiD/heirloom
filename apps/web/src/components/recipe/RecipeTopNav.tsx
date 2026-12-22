@@ -3,6 +3,7 @@ import { EditIngredientsModal } from '#/components/recipe/EditIngredientsModal';
 import { EditRecipeNameModal } from '#/components/recipe/EditRecipeNameModal';
 import type { RecipeDetail } from '@heirloom/api';
 import { ActionIcon, Button, Menu } from '@mantine/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { ChevronLeft, Link2, MoreVertical } from 'lucide-react';
@@ -15,6 +16,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
   const [isEditNameOpen, setIsEditNameOpen] = useState(false);
   const [isEditIngredientsOpen, setIsEditIngredientsOpen] = useState(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -30,6 +32,24 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
       setIsDeleting(false);
     } finally {
       setIsShowingDeleteConfirm(false);
+    }
+  };
+
+  const handleToggleArchived = async () => {
+    try {
+      await parseResponse(
+        getApiClient().api.v1.recipes[':id'].$patch({
+          param: { id: String(recipe.id) },
+          json: { archived: !recipe.isArchived },
+        }),
+      );
+      await Promise.all([
+        router.invalidate(),
+        // The list isn't mounted here, and would show its cached recipes first.
+        queryClient.invalidateQueries({ queryKey: ['recipes'], refetchType: 'all' }),
+      ]);
+    } catch {
+      alert(`Failed to ${recipe.isArchived ? 'unarchive' : 'archive'} recipe. Please try again.`);
     }
   };
 
@@ -102,6 +122,12 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
                     onClick={() => setIsEditIngredientsOpen(true)}
                   >
                     Edit Recipe
+                  </Menu.Item>
+                  <Menu.Item
+                    data-testid="recipe-archive"
+                    onClick={() => void handleToggleArchived()}
+                  >
+                    {recipe.isArchived ? 'Unarchive recipe' : 'Archive recipe'}
                   </Menu.Item>
                   <Menu.Divider />
                   <Menu.Item

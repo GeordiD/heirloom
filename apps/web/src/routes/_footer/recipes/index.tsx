@@ -33,11 +33,7 @@ function RecipesPage() {
       {recipes.length === 0 ? (
         <div className="py-12 text-center text-muted-foreground">No recipes yet.</div>
       ) : filtered.length === 0 ? (
-        <div className="py-12 text-center text-muted-foreground">
-          {filters.cuisine
-            ? 'No recipes match these filters.'
-            : `No recipes match “${filters.search}”.`}
-        </div>
+        <div className="py-12 text-center text-muted-foreground">No recipes found</div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {filtered.map((recipe) => (

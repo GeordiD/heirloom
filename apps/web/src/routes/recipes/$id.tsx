@@ -1,4 +1,5 @@
 import { getApiClient } from '#/server/api-client';
+import { ArchivedBadge } from '#/components/recipe/ArchivedBadge';
 import { RecipeTopNav } from '#/components/recipe/RecipeTopNav';
 import { clsx } from 'clsx';
 import type { RecipeDetail, RecipeIngredient } from '@heirloom/api';
@@ -30,11 +31,14 @@ function RecipePage() {
         <h1 data-testid="recipe-name" className="text-3xl font-bold text-foreground lg:text-4xl">
           {recipe.name}
         </h1>
-        {recipe.cuisine && (
-          <Badge variant="light" color="gray">
-            {recipe.cuisine}
-          </Badge>
-        )}
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          {recipe.cuisine && (
+            <Badge variant="light" color="gray">
+              {recipe.cuisine}
+            </Badge>
+          )}
+          {recipe.isArchived && <ArchivedBadge />}
+        </div>
       </header>
 
       <div className="mb-6 flex rounded-full bg-muted p-1 lg:hidden">

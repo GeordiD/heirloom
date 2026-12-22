@@ -1,7 +1,9 @@
 import { fixtures } from '@heirloom/api/testing';
 import type { Locator, Page } from '@playwright/test';
+import { includeArchived } from './includeArchived';
 import { pickCuisine } from './pickCuisine';
 import { expect, goto, test } from './test';
+import { toggleArchived } from './toggleArchived';
 
 const { recipeSlot, customSlot } = fixtures.mealPlan;
 
@@ -72,6 +74,36 @@ test('resets the recipe picker filters on close', async ({ page }) => {
   await expect(page.getByTestId('meal-picker-recipe')).toHaveCount(fixtures.recipes.length);
   await expect(page.getByTestId('recipe-search')).toHaveValue('');
   await expect(page.getByTestId('recipe-filters-count')).toHaveCount(0);
+});
+
+test('hides archived recipes from the picker unless included', async ({ page }) => {
+  await goto(page, '/');
+  await slot(page, 'wednesday', 'dinner').getByTestId('meal-slot-add').click();
+  const rows = page.getByTestId('meal-picker-recipe');
+  const archivedRow = rows.filter({ hasText: fixtures.archivedRecipe.name });
+  await expect(rows).toHaveCount(fixtures.recipes.length);
+  await expect(archivedRow).toHaveCount(0);
+
+  await includeArchived(page);
+
+  await expect(rows).toHaveCount(fixtures.recipes.length + 1);
+  await expect(archivedRow.getByTestId('archived-badge')).toBeVisible();
+});
+
+test('keeps a planned meal when its recipe is archived', async ({ page }) => {
+  await goto(page, '/');
+  const planned = slot(page, recipeSlot.dayOfWeek, recipeSlot.mealType);
+  await planned.getByRole('link', { name: recipeSlot.recipeName }).click();
+
+  await toggleArchived(page);
+  await expect(page.getByTestId('archived-badge')).toBeVisible();
+  // Loads the plan afresh: going back would show the one cached before archiving.
+  await goto(page, '/');
+
+  await expect(planned.getByTestId('meal')).toHaveText(recipeSlot.recipeName);
+
+  await slot(page, 'wednesday', 'dinner').getByTestId('meal-slot-add').click();
+  await expect(page.getByTestId('meal-picker-recipe')).toHaveCount(fixtures.recipes.length - 1);
 });
 
 test('adds custom text to a day slot', async ({ page }) => {
