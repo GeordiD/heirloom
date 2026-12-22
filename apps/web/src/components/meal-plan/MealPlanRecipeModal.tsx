@@ -3,6 +3,7 @@ import type { MealType } from '@heirloom/api';
 import { emptyRecipeFilters, filterRecipes } from '#/components/recipe-filters/filterRecipes';
 import { RecipeFilters } from '#/components/recipe-filters/RecipeFilters';
 import { ArchivedBadge } from '#/components/recipe/ArchivedBadge';
+import { FavoriteStar } from '#/components/recipe/FavoriteStar';
 import { ModalFooter } from '#/components/ui/ModalFooter';
 import { Button, Modal, Checkbox } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -118,6 +119,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
                   )}
                   {recipe.isArchived && <ArchivedBadge />}
                 </div>
+                {recipe.isFavorite && <FavoriteStar />}
               </label>
             ))
           )}

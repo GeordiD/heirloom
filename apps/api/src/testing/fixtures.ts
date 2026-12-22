@@ -24,6 +24,7 @@ export const fixtures = {
       notes: [],
     },
   ],
+  favoriteRecipeName: 'Black Bean Tacos',
   archivedRecipe: {
     name: 'Beef Stroganoff',
     cuisine: 'Russian',

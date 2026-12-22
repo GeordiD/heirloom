@@ -47,6 +47,7 @@ export const recipes = pgTable('recipes', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
   deletedAt: timestamp('deleted_at'),
   archivedAt: timestamp('archived_at'),
+  isFavorite: boolean('is_favorite').notNull().default(false),
 });
 
 export const recipeIngredientGroups = pgTable(

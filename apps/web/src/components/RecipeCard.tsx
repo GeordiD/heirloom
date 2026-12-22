@@ -1,4 +1,5 @@
 import { ArchivedBadge } from '#/components/recipe/ArchivedBadge';
+import { FavoriteStar } from '#/components/recipe/FavoriteStar';
 import type { RecipeSummary } from '@heirloom/api';
 import { Badge, Card } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
@@ -27,6 +28,7 @@ export default function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
             {recipe.isArchived && <ArchivedBadge />}
           </div>
         </div>
+        {recipe.isFavorite && <FavoriteStar />}
         <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
       </Card>
     </Link>

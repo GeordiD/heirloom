@@ -23,6 +23,11 @@ describe('recipeService.updateRecipe', () => {
     expect(set).toHaveBeenLastCalledWith({ archivedAt: example.archivedAt, updatedAt: now });
   });
 
+  it.each([true, false])('should change only the favorite state to %s', async (isFavorite) => {
+    await recipeService.updateRecipe(42, { isFavorite });
+    expect(set).toHaveBeenLastCalledWith({ isFavorite, updatedAt: now });
+  });
+
   it('should leave archivedAt unchanged when only renaming', async () => {
     await recipeService.updateRecipe(42, { name: 'New name' });
     expect(set).toHaveBeenLastCalledWith({ name: 'New name', updatedAt: now });

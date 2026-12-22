@@ -31,6 +31,7 @@ const summary = {
   servings: null,
   cuisine: null,
   isArchived: false,
+  isFavorite: false,
 };
 const recipe = {
   ...summary,
@@ -91,6 +92,14 @@ test('lists archived recipes and marks them as archived', async () => {
   expect(await response.json()).toStrictEqual([{ ...summary, isArchived: true }]);
 });
 
+test('lists favorite recipes and marks them as favorites', async () => {
+  recipeQueries.findMany.mockResolvedValueOnce([
+    { ...summary, isFavorite: true, archivedAt: null },
+  ]);
+  const response = await fetch(`${base}/recipes`);
+  expect(await response.json()).toStrictEqual([{ ...summary, isFavorite: true }]);
+});
+
 test('serves an empty recipe list as a JSON array', async () => {
   recipeQueries.findMany.mockResolvedValueOnce([]);
   const response = await fetch(`${base}/recipes`);
@@ -117,6 +126,8 @@ test.each([
   ['{"name":" New name "}', { name: 'New name' }],
   ['{"archived":true}', { archived: true }],
   ['{"archived":false}', { archived: false }],
+  ['{"isFavorite":true}', { isFavorite: true }],
+  ['{"isFavorite":false}', { isFavorite: false }],
 ])('updates only the fields in %s', async (body, changes) => {
   const response = await patchRecipe(42, body);
   expect(response.status).toBe(204);
@@ -146,6 +157,8 @@ test.each([
   '{"name":"  "}',
   '{"archived":"true"}',
   '{"archived":null}',
+  '{"isFavorite":"true"}',
+  '{"isFavorite":null}',
   '{"name":"New name","archived":1}',
 ])('rejects the recipe update %s', async (body) => {
   recipes.updateRecipe.mockClear();
