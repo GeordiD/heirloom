@@ -1,5 +1,6 @@
 import {
   Badge,
+  Modal,
   createTheme,
   type CSSVariablesResolver,
   type MantineColorsTuple,
@@ -8,6 +9,8 @@ import {
   virtualColor,
   type VariantColorsResolver,
 } from '@mantine/core';
+
+import classes from './modal.module.css';
 
 // Mantine applies `primaryShade` to every color's filled variant, so a per-scheme shade like
 // {light: 9, dark: 0} would also make dark-mode red a near-white. Instead lagoon is a virtual color
@@ -79,6 +82,18 @@ export const theme = createTheme({
   lineHeights: { md: '1.5' },
   components: {
     Badge: Badge.extend({ styles: { label: { textTransform: 'none' } } }),
+    // Matches the old shadcn dialog: max-w-lg with 1rem gutters, clear of the top safe area, 1rem
+    // from the viewport edge (content scrolls internally past `100dvh - 2 * yOffset`).
+    Modal: Modal.extend({
+      classNames: classes,
+      defaultProps: {
+        size: '32rem',
+        xOffset: '1rem',
+        yOffset: 'max(1rem, env(safe-area-inset-top), env(safe-area-inset-bottom))',
+        closeButtonProps: { 'aria-label': 'Close' },
+        padding: 'lg',
+      },
+    }),
   },
 });
 
