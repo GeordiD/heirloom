@@ -1,5 +1,6 @@
 import { fixtures } from '@heirloom/api/testing';
 import type { Page } from '@playwright/test';
+import { pickCuisine } from './pickCuisine';
 import { expect, goto, test } from './test';
 
 const [carbonara, tikka, tacos] = fixtures.recipes;
@@ -18,6 +19,38 @@ test('lists the recipes', async ({ page }) => {
   for (const recipe of fixtures.recipes) {
     await expect(page.getByTestId('recipe-card').filter({ hasText: recipe.name })).toBeVisible();
   }
+});
+
+test('filters the recipes by cuisine', async ({ page }) => {
+  await goto(page, '/recipes');
+  const cards = page.getByTestId('recipe-card');
+
+  await pickCuisine(page, tikka.cuisine);
+
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText(tikka.name);
+  await expect(page.getByTestId('recipe-filters-count')).toHaveText('1');
+
+  await page.getByTestId('recipe-filter-cuisine-clear').click();
+
+  await expect(cards).toHaveCount(fixtures.recipes.length);
+  await expect(page.getByTestId('recipe-filters-count')).toHaveCount(0);
+});
+
+test('resets the recipe filters after leaving the list', async ({ page }) => {
+  await goto(page, '/recipes');
+  await page.getByTestId('recipe-search').fill('chicken');
+  await pickCuisine(page, tikka.cuisine);
+  // The filter menu covers the card.
+  await page.keyboard.press('Escape');
+  await page.getByTestId('recipe-card').click();
+  await expect(page.getByTestId('recipe-name')).toHaveText(tikka.name);
+
+  await page.goBack();
+
+  await expect(page.getByTestId('recipe-card')).toHaveCount(fixtures.recipes.length);
+  await expect(page.getByTestId('recipe-search')).toHaveValue('');
+  await expect(page.getByTestId('recipe-filters-count')).toHaveCount(0);
 });
 
 test('opens a recipe', async ({ page }) => {

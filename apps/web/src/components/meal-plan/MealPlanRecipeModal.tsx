@@ -1,7 +1,9 @@
 import { getApiClient } from '#/server/api-client';
 import type { MealType } from '@heirloom/api';
+import { emptyRecipeFilters, filterRecipes } from '#/components/recipe-filters/filterRecipes';
+import { RecipeFilters } from '#/components/recipe-filters/RecipeFilters';
 import { ModalFooter } from '#/components/ui/ModalFooter';
-import { Button, Modal, Checkbox, TextInput } from '@mantine/core';
+import { Button, Modal, Checkbox } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseResponse } from 'hono/client';
 import { Plus } from 'lucide-react';
@@ -16,7 +18,7 @@ interface Props {
 
 export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState(emptyRecipeFilters);
   const [selectedRecipeIds, setSelectedRecipeIds] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -25,9 +27,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
     queryFn: () => parseResponse(getApiClient().api.v1.recipes.$get()),
   });
 
-  const filtered = search
-    ? recipes.filter((r) => r.name.toLowerCase().includes(search.toLowerCase()))
-    : recipes;
+  const filtered = filterRecipes(recipes, filters);
 
   function toggleRecipe(recipeId: number) {
     setSelectedRecipeIds((prev) =>
@@ -56,7 +56,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
   }
 
   async function handleAddWithoutRecipe() {
-    const customText = search.trim() || 'Leftovers';
+    const customText = filters.search.trim() || 'Leftovers';
     setIsSaving(true);
     try {
       await parseResponse(
@@ -75,7 +75,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
   }
 
   function handleClose() {
-    setSearch('');
+    setFilters(emptyRecipeFilters);
     setSelectedRecipeIds([]);
     onClose();
   }
@@ -83,13 +83,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
   return (
     <Modal opened={open} onClose={handleClose} title="Select Recipes">
       <div className="space-y-4">
-        <TextInput
-          placeholder="Search recipes..."
-          data-autofocus
-          data-testid="meal-picker-search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <RecipeFilters recipes={recipes} value={filters} onChange={setFilters} />
 
         <Button
           variant="default"
@@ -99,7 +93,7 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
           data-testid="meal-picker-add-custom"
           onClick={() => void handleAddWithoutRecipe()}
         >
-          Add &ldquo;{search.trim() || 'Leftovers'}&rdquo; without recipe
+          Add &ldquo;{filters.search.trim() || 'Leftovers'}&rdquo; without recipe
         </Button>
 
         <div className="-mx-3 max-h-96 overflow-y-auto">
