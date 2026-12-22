@@ -6,7 +6,7 @@ import { idParamsSchema, validateId, validateJson } from '#src/utils/validation'
 import { recipeService, type RecipeDetail, type RecipeSummary } from '#src/services/recipeService';
 
 const updateRecipeInputSchema = z
-  .object({ name: z.string().trim().min(1), archived: z.boolean() })
+  .object({ name: z.string().trim().min(1), archived: z.boolean(), isFavorite: z.boolean() })
   .partial()
   .refine((changes) => Object.keys(changes).length > 0);
 const markIngredientDoNotUseInputSchema = z.object({ value: z.boolean() });

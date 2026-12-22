@@ -39,6 +39,7 @@ async function insertFixtures(db: Db) {
         cuisine: recipe.cuisine,
         sourceUrl: '',
         archivedAt: recipe.archivedAt,
+        isFavorite: recipe.name === fixtures.favoriteRecipeName,
       })
       .returning();
     if (!row) throw new Error(`Failed to insert fixture recipe ${recipe.name}`);

@@ -1,6 +1,7 @@
 import type { RecipeSummary } from '@heirloom/api';
-import { Badge, Button, Popover, Select, Switch, TextInput } from '@mantine/core';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { ActionIcon, Badge, Button, Popover, Select, Switch, TextInput } from '@mantine/core';
+import { clsx } from 'clsx';
+import { Search, SlidersHorizontal, Star } from 'lucide-react';
 import type { RecipeFilterState } from './filterRecipes';
 
 interface Props {
@@ -34,6 +35,17 @@ export function RecipeFilters({ recipes, value, onChange }: Props) {
         onChange={(e) => onChange({ ...value, search: e.target.value })}
       />
 
+      <ActionIcon
+        variant={value.favoritesOnly ? 'filled' : 'default'}
+        size="input-sm"
+        aria-label="Favorites"
+        aria-pressed={value.favoritesOnly}
+        data-testid="recipe-filter-favorites"
+        onClick={() => onChange({ ...value, favoritesOnly: !value.favoritesOnly })}
+      >
+        <Star size={16} className={clsx(value.favoritesOnly && 'fill-current')} />
+      </ActionIcon>
+
       <Popover position="bottom-end" width={256} shadow="md" trapFocus returnFocus>
         <Popover.Target>
           <Button
@@ -47,8 +59,12 @@ export function RecipeFilters({ recipes, value, onChange }: Props) {
               )
             }
             data-testid="recipe-filters"
+            // Without the text, the padding and margin would push the icon off centre.
+            className="max-[360px]:px-3"
+            classNames={{ section: 'max-[360px]:data-[position=left]:me-0' }}
           >
-            Filters
+            {/* The search has no room left beside the text on the narrowest phones. */}
+            <span className="max-[360px]:sr-only">Filters</span>
           </Button>
         </Popover.Target>
         <Popover.Dropdown className="flex flex-col gap-3">

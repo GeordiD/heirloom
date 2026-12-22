@@ -4,10 +4,10 @@ import { emptyRecipeFilters, filterRecipes, type RecipeFilterState } from './fil
 
 describe('filterRecipes', () => {
   const recipes = [
-    { id: 1, name: 'Spaghetti Carbonara', cuisine: 'Italian' },
-    { id: 2, name: 'Italian Wedding Soup', cuisine: 'American' },
-    { id: 3, name: 'Toast', cuisine: null },
-    { id: 4, name: 'Lasagne', cuisine: 'Italian', isArchived: true },
+    { id: 1, name: 'Spaghetti Carbonara', cuisine: 'Italian', isFavorite: true },
+    { id: 2, name: 'Italian Wedding Soup', cuisine: 'American', isFavorite: false },
+    { id: 3, name: 'Toast', cuisine: null, isFavorite: true },
+    { id: 4, name: 'Lasagne', cuisine: 'Italian', isFavorite: false, isArchived: true },
   ] as RecipeSummary[];
 
   function matchingNames(filters: Partial<RecipeFilterState>) {
@@ -39,6 +39,14 @@ describe('filterRecipes', () => {
 
   it('should apply the other filters to archived recipes', () => {
     expect(matchingNames({ includeArchived: true, search: 'lasag' })).toEqual(['Lasagne']);
+  });
+
+  it('should keep only the favorites when asked to', () => {
+    expect(matchingNames({ favoritesOnly: true })).toEqual(['Spaghetti Carbonara', 'Toast']);
+  });
+
+  it('should apply the other filters to favorites', () => {
+    expect(matchingNames({ favoritesOnly: true, search: 'toast' })).toEqual(['Toast']);
   });
 
   it('should require both the search and the cuisine to match', () => {
