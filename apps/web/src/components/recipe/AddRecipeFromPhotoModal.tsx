@@ -1,12 +1,6 @@
-import { Button } from '#/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '#/components/ui/dialog';
+import { ModalFooter } from '#/components/ui/ModalFooter';
 import { getApiClient } from '#/server/api-client';
+import { ActionIcon, Button, FileButton, Modal } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
@@ -48,7 +42,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
   const navigate = useNavigate();
   const [photos, setPhotos] = useState<PhotoPreview[]>([]);
   const [phase, setPhase] = useState<'uploading' | 'extracting' | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const resetFileInput = useRef<() => void>(null);
 
   const submitMutation = useMutation({
     mutationFn: async (files: PhotoPreview[]) => {
@@ -68,8 +62,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
     onSettled: () => setPhase(null),
   });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
+  const handleFileChange = (files: File[]) => {
     if (files.length === 0) return;
 
     const newPreviews = files.map((file) => ({
@@ -79,7 +72,7 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
     setPhotos((prev) => [...prev, ...newPreviews]);
 
     // Reset input so the same file can be re-selected if removed
-    e.target.value = '';
+    resetFileInput.current?.();
   };
 
   const removePhoto = (index: number) => {
@@ -96,92 +89,86 @@ export function AddRecipeFromPhotoModal({ open, onClose }: Props) {
     onClose();
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) handleClose();
-  };
-
   const isPending = submitMutation.isPending;
 
   const pendingLabel =
     phase === 'uploading' ? 'Uploading…' : phase === 'extracting' ? 'Extracting recipe…' : null;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Add Recipe from Photo</DialogTitle>
-        </DialogHeader>
+    <Modal opened={open} onClose={handleClose} title="Add Recipe from Photo">
+      <div className="space-y-4">
+        {photos.length > 0 && (
+          <div className="grid grid-cols-3 gap-2">
+            {photos.map((photo, i) => (
+              <div key={photo.objectUrl} className="relative aspect-square">
+                <img
+                  src={photo.objectUrl}
+                  alt={`Recipe photo ${i + 1}`}
+                  className="h-full w-full rounded-md object-cover"
+                />
+                <ActionIcon
+                  variant="filled"
+                  color="dark"
+                  radius="xl"
+                  aria-label={`Remove photo ${i + 1}`}
+                  disabled={isPending}
+                  className="absolute top-1 right-1"
+                  onClick={() => removePhoto(i)}
+                >
+                  <X className="size-4" />
+                </ActionIcon>
+              </div>
+            ))}
+          </div>
+        )}
 
-        <div className="space-y-4">
-          {photos.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
-              {photos.map((photo, i) => (
-                <div key={photo.objectUrl} className="relative aspect-square">
-                  <img
-                    src={photo.objectUrl}
-                    alt={`Recipe photo ${i + 1}`}
-                    className="h-full w-full rounded-md object-cover"
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Remove photo ${i + 1}`}
-                    disabled={isPending}
-                    className="absolute top-1 right-1 flex size-7 items-center justify-center rounded-full bg-black/60 text-white disabled:opacity-50"
-                    onClick={() => removePhoto(i)}
-                  >
-                    <X className="size-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            data-testid="photo-input"
-            multiple
-            className="hidden"
-            onChange={handleFileChange}
-          />
-
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={isPending}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <ImagePlus className="size-4" />
-            {photos.length > 0 ? 'Add More Photos' : 'Select Photos'}
-          </Button>
-
-          {photos.length > 0 && (
-            <p className="text-center text-xs text-muted-foreground">
-              {photos.length} {photos.length === 1 ? 'photo' : 'photos'} selected
-            </p>
-          )}
-
-          {submitMutation.isError && (
-            <p className="text-sm text-destructive">Failed to process photos. Please try again.</p>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button variant="ghost" disabled={isPending} onClick={handleClose}>
-            Cancel
-          </Button>
-          {photos.length > 0 && (
+        <FileButton
+          multiple
+          resetRef={resetFileInput}
+          accept="image/*"
+          disabled={isPending}
+          onChange={handleFileChange}
+        >
+          {(props) => (
             <Button
+              {...props}
+              data-testid="photo-select"
+              data-autofocus
+              variant="default"
+              fullWidth
               disabled={isPending}
-              data-testid="photo-submit"
-              onClick={() => submitMutation.mutate(photos)}
+              leftSection={<ImagePlus className="size-4" />}
             >
-              {pendingLabel ?? 'Upload Photos'}
+              {photos.length > 0 ? 'Add More Photos' : 'Select Photos'}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </FileButton>
+
+        {photos.length > 0 && (
+          <p className="text-center text-xs text-muted-foreground">
+            {photos.length} {photos.length === 1 ? 'photo' : 'photos'} selected
+          </p>
+        )}
+
+        {submitMutation.isError && (
+          <p className="text-sm text-destructive">Failed to process photos. Please try again.</p>
+        )}
+      </div>
+
+      <ModalFooter>
+        <Button variant="subtle" color="gray" disabled={isPending} onClick={handleClose}>
+          Cancel
+        </Button>
+        {photos.length > 0 && (
+          <Button
+            disabled={isPending}
+            data-testid="photo-submit"
+            onClick={() => submitMutation.mutate(photos)}
+          >
+            {pendingLabel ?? 'Upload Photos'}
+          </Button>
+        )}
+      </ModalFooter>
+    </Modal>
   );
 }

@@ -1,7 +1,6 @@
 import { getApiClient } from '#/server/api-client';
-import { Button } from '#/components/ui/button';
-import { Input } from '#/components/ui/input';
 import type { MealPlanMeal, MealType } from '@heirloom/api';
+import { ActionIcon, TextInput } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
@@ -89,11 +88,12 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
                 {meal.recipeName}
               </Link>
             ) : editingMealId === meal.id ? (
-              <Input
+              <TextInput
                 value={editingText}
                 aria-label="Meal name"
                 data-testid="meal-edit-input"
-                className="h-7 flex-1 bg-background"
+                size="xs"
+                className="min-w-0 flex-1"
                 autoFocus
                 onChange={(e) => setEditingText(e.target.value)}
                 onKeyDown={(e) => {
@@ -115,40 +115,43 @@ export function MealPlanMealSlot({ dayId, mealType, meals }: Props) {
             )}
 
             {editingMealId === meal.id ? (
-              <Button
-                variant="ghost"
-                size="icon-sm"
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
                 aria-label="Save meal"
                 data-testid="meal-save"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => void saveEditing(meal.id)}
               >
-                <Check />
-              </Button>
+                <Check size={16} />
+              </ActionIcon>
             ) : (
-              <Button
-                variant="ghost"
-                size="icon-sm"
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
                 aria-label="Remove meal"
                 data-testid="meal-slot-remove"
                 onClick={() => void handleRemoveMeal(meal.id)}
               >
-                <X />
-              </Button>
+                <X size={16} />
+              </ActionIcon>
             )}
           </div>
         ))}
       </div>
 
-      <Button
-        variant="ghost"
-        size="icon"
+      <ActionIcon
+        variant="subtle"
+        color="gray"
+        size="lg"
         aria-label={`Add ${mealType}`}
         data-testid="meal-slot-add"
         onClick={() => setModalOpen(true)}
       >
-        <Plus />
-      </Button>
+        <Plus size={16} />
+      </ActionIcon>
 
       <MealPlanRecipeModal
         open={modalOpen}

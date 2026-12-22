@@ -1,4 +1,4 @@
-import { cn } from '#/lib/utils';
+import { clsx } from 'clsx';
 import { Link, useLocation, type LinkProps } from '@tanstack/react-router';
 import { BookOpen, CalendarDays, Plus, ShoppingCart, type LucideIcon } from 'lucide-react';
 import React from 'react';
@@ -53,7 +53,7 @@ function FloatingContainer({
 }) {
   return (
     <div
-      className={cn(
+      className={clsx(
         'flex h-full items-center gap-1 rounded-full border bg-card p-1 shadow-lg backdrop-blur-md',
         className,
       )}
@@ -70,7 +70,7 @@ function Tab({ icon: Icon, to, label, testId, className }: TabProps & { classNam
       aria-label={label}
       data-testid={testId}
       activeOptions={{ exact: true }}
-      className={cn(
+      className={clsx(
         'relative flex h-full grow items-center justify-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary',
         className,
       )}

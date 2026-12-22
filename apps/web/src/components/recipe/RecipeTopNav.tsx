@@ -1,15 +1,8 @@
 import { getApiClient } from '#/server/api-client';
 import { EditIngredientsModal } from '#/components/recipe/EditIngredientsModal';
 import { EditRecipeNameModal } from '#/components/recipe/EditRecipeNameModal';
-import { Button } from '#/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '#/components/ui/dropdown-menu';
 import type { RecipeDetail } from '@heirloom/api';
+import { ActionIcon, Button, Menu } from '@mantine/core';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { ChevronLeft, Link2, MoreVertical } from 'lucide-react';
@@ -47,24 +40,25 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
   return (
     <>
       <div className="mb-4 flex h-10 items-center justify-between">
-        <Button
-          variant="secondary"
-          size="icon"
+        <ActionIcon
+          variant="light"
+          color="gray"
+          size="lg"
           aria-label="Back to recipes"
           onClick={() => router.history.back()}
         >
           <ChevronLeft size={20} />
-        </Button>
+        </ActionIcon>
 
         <div className="flex items-center gap-2">
           {isShowingDeleteConfirm ? (
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Are you sure?</span>
-              <Button variant="outline" size="sm" onClick={() => setIsShowingDeleteConfirm(false)}>
+              <Button variant="default" size="sm" onClick={() => setIsShowingDeleteConfirm(false)}>
                 No
               </Button>
               <Button
-                variant="destructive"
+                color="red"
                 size="sm"
                 disabled={isDeleting}
                 data-testid="recipe-delete-confirm"
@@ -76,50 +70,49 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
           ) : (
             <>
               {recipe.sourceUrl && (
-                <Button
-                  variant="secondary"
-                  size="icon"
+                <ActionIcon
+                  variant="light"
+                  color="gray"
+                  size="lg"
                   aria-label="Open recipe source link"
                   onClick={handleOpenLink}
                 >
                   <Link2 size={16} />
-                </Button>
+                </ActionIcon>
               )}
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="secondary"
-                    size="icon"
+              <Menu position="bottom-end" offset={8}>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="light"
+                    color="gray"
+                    size="lg"
                     aria-label="More options"
                     data-testid="recipe-menu"
                   >
                     <MoreVertical size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" sideOffset={8}>
-                  <DropdownMenuItem
-                    data-testid="recipe-rename"
-                    onSelect={() => setIsEditNameOpen(true)}
-                  >
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item data-testid="recipe-rename" onClick={() => setIsEditNameOpen(true)}>
                     Edit Recipe Name
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
+                  </Menu.Item>
+                  <Menu.Item
                     data-testid="recipe-edit-ingredients"
-                    onSelect={() => setIsEditIngredientsOpen(true)}
+                    onClick={() => setIsEditIngredientsOpen(true)}
                   >
                     Edit Recipe
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="text-destructive focus:text-destructive"
+                  </Menu.Item>
+                  <Menu.Divider />
+                  <Menu.Item
+                    color="red"
                     data-testid="recipe-delete"
-                    onSelect={() => setIsShowingDeleteConfirm(true)}
+                    onClick={() => setIsShowingDeleteConfirm(true)}
                   >
                     Delete Recipe
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
             </>
           )}
         </div>
