@@ -1,6 +1,7 @@
 import { fixtures } from '@heirloom/api/testing';
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { expect, goto, test } from './test';
+import { toggleArchived } from './toggleArchived';
 
 const [carbonara, tikka] = fixtures.recipes;
 const { favoriteRecipeName, mealPlan } = fixtures;
@@ -25,6 +26,28 @@ function waitForSaves(page: Page, count: number) {
   return page.waitForResponse(
     (response) => response.request().method() === 'PATCH' && ++saves === count,
   );
+}
+
+/** Counts the API requests with `method` that are still running. */
+function trackRequests(page: Page) {
+  const running = new Set<Request>();
+  page.on('request', (request) => {
+    if (request.url().includes('/api/')) running.add(request);
+  });
+  page.on('requestfinished', (request) => running.delete(request));
+  page.on('requestfailed', (request) => running.delete(request));
+  return (method: string) => [...running].filter((request) => request.method() === method).length;
+}
+
+/** Waits until `running` stays at zero while the page makes a round trip of its own. */
+async function settle(page: Page, running: () => number) {
+  await expect
+    .poll(async () => {
+      const before = running();
+      await page.evaluate(() => fetch('/api/v1/recipes').then((response) => response.text()));
+      return before + running();
+    })
+    .toBe(0);
 }
 
 /** Toggles the open recipe's star and waits until the change is saved. */
@@ -165,17 +188,74 @@ test('saves queued taps to their own recipe after switching recipes', async ({ p
   await expect(star).toHaveAccessibleName('Remove from favorites');
   await star.click();
   await expect(star).toHaveAccessibleName('Add to favorites');
+  await toggleArchived(page);
   // Straight from one recipe to another, which reuses the page component.
   await page.evaluate(() => history.go(-2));
   await expect(page.getByTestId('recipe-name')).toHaveText(tikka.name);
-  const allSaved = waitForSaves(page, 2);
+  const allSaved = waitForSaves(page, 3);
   firstSave.open();
   await allSaved;
 
   expect(saved).toEqual([
     '/api/v1/recipes/1 {"isFavorite":true}',
     '/api/v1/recipes/1 {"isFavorite":false}',
+    '/api/v1/recipes/1 {"archived":true}',
   ]);
+});
+
+const starTap = (page: Page) => page.getByTestId('recipe-favorite').click();
+
+for (const { title, first, second } of [
+  { title: 'archiving right after starring', first: starTap, second: toggleArchived },
+  { title: 'starring right after archiving', first: toggleArchived, second: starTap },
+]) {
+  test(`shows both changes when ${title}`, async ({ page }) => {
+    await goto(page, tikkaPath);
+    const running = trackRequests(page);
+    const staleReload = gate();
+    let isHeld = false;
+    // Reads the recipe for the first reload at once, but delivers it late.
+    await page.route('**/api/v1/recipes/2', async (route) => {
+      if (route.request().method() !== 'GET' || isHeld) return route.continue();
+      isHeld = true;
+      const response = await route.fetch();
+      await staleReload.opened;
+      await route.fulfill({ response });
+    });
+
+    await first(page);
+    await expect.poll(() => isHeld).toBe(true);
+    await second(page);
+    // Lets the second save finish if it was sent, without requiring that it was.
+    await settle(page, () => running('PATCH'));
+    staleReload.open();
+    await settle(page, () => running('PATCH') + running('GET'));
+
+    await expect(page.getByTestId('recipe-favorite')).toHaveAccessibleName('Remove from favorites');
+    await expect(page.getByTestId('archived-badge')).toBeVisible();
+  });
+}
+
+test('still saves a queued change after the one before it fails', async ({ page }) => {
+  await goto(page, tikkaPath);
+  const firstSave = gate();
+  let isHeld = false;
+  await page.route('**/api/v1/recipes/2', async (route) => {
+    if (route.request().method() !== 'PATCH' || isHeld) return route.continue();
+    isHeld = true;
+    await firstSave.opened;
+    await route.abort();
+  });
+  page.on('dialog', (dialog) => void dialog.accept());
+
+  await starTap(page);
+  await toggleArchived(page);
+  // The star's state is its own, so the queued archive doesn't change it.
+  await expect(page.getByTestId('recipe-favorite')).toHaveAccessibleName('Remove from favorites');
+  firstSave.open();
+
+  await expect(page.getByTestId('archived-badge')).toBeVisible();
+  await expect(page.getByTestId('recipe-favorite')).toHaveAccessibleName('Add to favorites');
 });
 
 test('empties the star again when saving fails', async ({ page }) => {

@@ -33,8 +33,7 @@ function RecipePage() {
           <h1 data-testid="recipe-name" className="text-3xl font-bold text-foreground lg:text-4xl">
             {recipe.name}
           </h1>
-          {/* A save still queued must keep its own recipe when the route's `$id` changes. */}
-          <FavoriteButton key={recipe.id} recipe={recipe} />
+          <FavoriteButton recipe={recipe} />
         </div>
         <div className="flex flex-wrap gap-2 empty:hidden">
           {recipe.cuisine && (

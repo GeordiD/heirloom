@@ -84,7 +84,8 @@ export function MealPlanRecipeModal({ open, onClose, dayId, mealType }: Props) {
 
   return (
     <Modal opened={open} onClose={handleClose} title="Select Recipes">
-      <div className="space-y-4">
+      {/* The padding keeps the sticky modal header off the filters' focus rings. */}
+      <div className="space-y-4 pt-1">
         <RecipeFilters recipes={recipes} value={filters} onChange={setFilters} />
 
         <Button

@@ -1,9 +1,9 @@
 import { getApiClient } from '#/server/api-client';
 import { EditIngredientsModal } from '#/components/recipe/EditIngredientsModal';
 import { EditRecipeNameModal } from '#/components/recipe/EditRecipeNameModal';
+import { useUpdateRecipe } from '#/components/recipe/useUpdateRecipe';
 import type { RecipeDetail } from '@heirloom/api';
 import { ActionIcon, Button, Menu } from '@mantine/core';
-import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { parseResponse } from 'hono/client';
 import { ChevronLeft, Link2, MoreVertical } from 'lucide-react';
@@ -16,7 +16,9 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
   const [isEditNameOpen, setIsEditNameOpen] = useState(false);
   const [isEditIngredientsOpen, setIsEditIngredientsOpen] = useState(false);
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const archive = useUpdateRecipe<{ archived: boolean }>(recipe.id, ({ archived }) =>
+    alert(`Failed to ${archived ? 'archive' : 'unarchive'} recipe. Please try again.`),
+  );
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -32,24 +34,6 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
       setIsDeleting(false);
     } finally {
       setIsShowingDeleteConfirm(false);
-    }
-  };
-
-  const handleToggleArchived = async () => {
-    try {
-      await parseResponse(
-        getApiClient().api.v1.recipes[':id'].$patch({
-          param: { id: String(recipe.id) },
-          json: { archived: !recipe.isArchived },
-        }),
-      );
-      await Promise.all([
-        router.invalidate(),
-        // The list isn't mounted here, and would show its cached recipes first.
-        queryClient.invalidateQueries({ queryKey: ['recipes'], refetchType: 'all' }),
-      ]);
-    } catch {
-      alert(`Failed to ${recipe.isArchived ? 'unarchive' : 'archive'} recipe. Please try again.`);
     }
   };
 
@@ -125,7 +109,7 @@ export function RecipeTopNav({ recipe }: { recipe: RecipeDetail }) {
                   </Menu.Item>
                   <Menu.Item
                     data-testid="recipe-archive"
-                    onClick={() => void handleToggleArchived()}
+                    onClick={() => archive.mutate({ archived: !recipe.isArchived })}
                   >
                     {recipe.isArchived ? 'Unarchive recipe' : 'Archive recipe'}
                   </Menu.Item>
