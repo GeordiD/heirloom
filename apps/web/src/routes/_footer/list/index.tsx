@@ -1,6 +1,6 @@
 import { getApiClient } from '#/server/api-client';
 import { Page } from '#/components/Page';
-import { cn } from '#/lib/utils';
+import { clsx } from 'clsx';
 import { AddShoppingListItemModal } from '#/components/shopping-list/AddShoppingListItemModal';
 import type { ShoppingList } from '@heirloom/api';
 import { ActionIcon, Button, Menu } from '@mantine/core';
@@ -159,7 +159,7 @@ function ShoppingListPage() {
               <li
                 key={item.id}
                 data-testid="shopping-item"
-                className={cn(
+                className={clsx(
                   'flex items-center gap-2 transition-opacity',
                   item.checked && 'opacity-50',
                 )}
@@ -172,7 +172,7 @@ function ShoppingListPage() {
                   onClick={() => toggleMutation.mutate({ id: item.id, checked: !item.checked })}
                 >
                   <span
-                    className={cn(
+                    className={clsx(
                       'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
                       item.checked
                         ? 'border-primary bg-primary text-primary-foreground'
@@ -182,7 +182,7 @@ function ShoppingListPage() {
                     {item.checked && <Check size={16} strokeWidth={3} />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block text-foreground', item.checked && 'line-through')}>
+                    <span className={clsx('block text-foreground', item.checked && 'line-through')}>
                       {item.ingredientText}
                     </span>
                     {(item.recipeName ?? item.mealCustomText) && (
