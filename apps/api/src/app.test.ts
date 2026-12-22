@@ -30,6 +30,7 @@ const summary = {
   totalTime: null,
   servings: null,
   cuisine: null,
+  isArchived: false,
 };
 const recipe = {
   ...summary,
@@ -40,7 +41,7 @@ const recipe = {
   instructions: ['Simmer.'],
   notes: [],
 };
-recipes.updateRecipeName.mockImplementation(async (id) => id === recipe.id);
+recipes.updateRecipe.mockImplementation(async (id) => id === recipe.id);
 
 let server: ReturnType<typeof serve>;
 let base: string;
@@ -58,7 +59,7 @@ afterAll(async () => {
 });
 
 test('serves the recipe contract over HTTP', async () => {
-  const row = { ...summary, sourceUrl: '', deletedAt: null };
+  const row = { ...summary, sourceUrl: '', deletedAt: null, archivedAt: null };
   recipeQueries.findMany.mockResolvedValueOnce([row]);
   recipeQueries.findFirst.mockResolvedValueOnce({
     ...row,
@@ -84,6 +85,12 @@ test('serves the recipe contract over HTTP', async () => {
   expect(recipes.getRecipeById.mock.calls).toContainEqual([42]);
 });
 
+test('lists archived recipes and marks them as archived', async () => {
+  recipeQueries.findMany.mockResolvedValueOnce([{ ...summary, archivedAt: new Date() }]);
+  const response = await fetch(`${base}/recipes`);
+  expect(await response.json()).toStrictEqual([{ ...summary, isArchived: true }]);
+});
+
 test('serves an empty recipe list as a JSON array', async () => {
   recipeQueries.findMany.mockResolvedValueOnce([]);
   const response = await fetch(`${base}/recipes`);
@@ -99,29 +106,55 @@ test.each(['999', 'not-an-id', '2147483648'])('returns a JSON 404 for recipe %s'
   });
 });
 
-test('validates JSON before calling a recipe mutation', async () => {
-  const patch = (body: string) =>
-    fetch(`${base}/recipes/42`, {
-      method: 'PATCH',
-      headers: { 'content-type': 'application/json' },
-      body,
-    });
-  const malformed = await patch('{');
-  expect(malformed.status).toBe(400);
-  expect(await malformed.json()).toStrictEqual({
+const patchRecipe = (id: number, body: string) =>
+  fetch(`${base}/recipes/${id}`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body,
+  });
+
+test.each([
+  ['{"name":" New name "}', { name: 'New name' }],
+  ['{"archived":true}', { archived: true }],
+  ['{"archived":false}', { archived: false }],
+])('updates only the fields in %s', async (body, changes) => {
+  const response = await patchRecipe(42, body);
+  expect(response.status).toBe(204);
+  expect(recipes.updateRecipe.mock.lastCall).toStrictEqual([42, changes]);
+});
+
+test('returns a JSON 404 when updating an unknown recipe', async () => {
+  const response = await patchRecipe(999, '{"archived":true}');
+  expect(response.status).toBe(404);
+  expect(await response.json()).toStrictEqual({
+    error: { code: 'NOT_FOUND', message: 'Recipe not found' },
+  });
+});
+
+test('rejects malformed JSON in a recipe update', async () => {
+  const response = await patchRecipe(42, '{');
+  expect(response.status).toBe(400);
+  expect(await response.json()).toStrictEqual({
     error: { code: 'INVALID_INPUT', message: 'Malformed JSON' },
   });
+});
 
-  const invalid = await patch('{"name":0}');
-  expect(invalid.status).toBe(400);
-  expect(await invalid.json()).toStrictEqual({
+test.each([
+  '{}',
+  '{"unknown":true}',
+  '{"name":0}',
+  '{"name":"  "}',
+  '{"archived":"true"}',
+  '{"archived":null}',
+  '{"name":"New name","archived":1}',
+])('rejects the recipe update %s', async (body) => {
+  recipes.updateRecipe.mockClear();
+  const response = await patchRecipe(42, body);
+  expect(response.status).toBe(400);
+  expect(await response.json()).toStrictEqual({
     error: { code: 'INVALID_INPUT', message: 'Invalid request body' },
   });
-  expect(recipes.updateRecipeName.mock.calls).toHaveLength(0);
-
-  const success = await patch('{"name":"New name"}');
-  expect(success.status).toBe(204);
-  expect(recipes.updateRecipeName.mock.calls).toContainEqual([42, 'New name']);
+  expect(recipes.updateRecipe.mock.calls).toHaveLength(0);
 });
 
 test('accepts a chunked file upload on the real HTTP listener', async () => {
